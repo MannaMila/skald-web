@@ -1,6 +1,6 @@
-import { execFileSync } from "node:child_process";
+import {socialImage} from "./social-image.mjs";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -71,6 +71,7 @@ function escapeHtml(value) {
 }
 
 function descriptionFor(artwork) {
+  if (artwork.licensed_documentation) return "The Greeks in Art · every picture in its place in the text.";
   const context = artwork.blurb || artwork.caption || `${artwork.title} by ${artwork.creator}.`;
   const book = artwork.work_id
     ? ` Explore its place in ${artwork.work_author}'s ${artwork.work_title}, ${artwork.family_title}, ${artwork.citation_unit === "line" ? "line" : ["herodotus", "thucydides"].includes(artwork.work_id) ? "chapter" : "section"} ${artwork.line_anchor}.`
@@ -80,7 +81,9 @@ function descriptionFor(artwork) {
 
 function routePage(artwork, route) {
   const canonical = `${site}/mosaic/art/${route}/`;
-  const image = `${site}/mosaic/social/${encodeURIComponent(artwork.id)}.jpg`;
+  const licensed = artwork.licensed_documentation;
+  const image = licensed ? `${site}/mosaic/assets/og.jpg` : `${site}/mosaic/social/${encodeURIComponent(artwork.id)}.jpg`;
+  const documentation = licensed ? `<section class="licensed-documentation" aria-label="Photograph documentation">${['designation', 'title', 'date', 'medium', 'dimensions', 'collection_credit', 'photo_credit'].map(key => `<p>${escapeHtml(licensed[key])}</p>`).join('')}</section>` : '';
   const title = `${artwork.title} — ${artwork.creator} · ${artwork.work_id ? "The Greek Library" : "The Odyssey"} in Art`;
   const description = descriptionFor(artwork);
   const location = [artwork.museum || artwork.source_provider, artwork.city].filter(Boolean).join(" · ");
@@ -92,7 +95,7 @@ function routePage(artwork, route) {
     dateCreated: artwork.date || undefined,
     artform: artwork.medium || undefined,
     contentLocation: location || undefined,
-    image,
+    image: licensed ? undefined : image,
     url: canonical,
     description,
     sameAs: artwork.file_page_url || artwork.museum_url || undefined,
@@ -123,80 +126,28 @@ function routePage(artwork, route) {
 <meta name="twitter:image:alt" content="${escapeHtml(`${artwork.title} by ${artwork.creator}`)}">
 <meta name="theme-color" content="#14100C">
 <script type="application/ld+json">${JSON.stringify(structured).replace(/</g, "\\u003c")}</script>
-<style>html{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14100c;color:#f1e5cd;font:18px Georgia,serif}main{width:min(760px,calc(100% - 36px));text-align:center}img{display:block;width:100%;height:auto;border:1px solid #5b4939}h1{font-size:clamp(30px,6vw,52px);margin:24px 0 8px}p{line-height:1.55;color:#e3d0ad}a{color:#c59a4a}</style>
+<style>html{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14100c;color:#f1e5cd;font:18px Georgia,serif}main{width:min(760px,calc(100% - 36px));text-align:center}img{display:block;max-width:100%;width:auto;height:auto;max-height:70vh;object-fit:contain;margin:auto;border:1px solid #5b4939}.licensed-documentation{white-space:pre-line}h1{font-size:clamp(30px,6vw,52px);margin:24px 0 8px}p{line-height:1.55;color:#e3d0ad}a{color:#c59a4a}</style>
 </head>
 <body>
 <main>
- <img src="../../social/${encodeURIComponent(artwork.id)}.jpg" width="1200" height="630" alt="${escapeHtml(`${artwork.title} by ${artwork.creator}`)}">
+ <img src="../../${licensed ? `assets/art/${artwork.id}.webp` : `social/${artwork.id}.jpg`}" width="${licensed ? artwork.asset_width : 1200}" height="${licensed ? artwork.asset_height : 630}" alt="${escapeHtml(`${artwork.title} by ${artwork.creator}`)}">
  <h1>${escapeHtml(artwork.title)}</h1>
  <p>${escapeHtml(artwork.creator)}${artwork.date ? ` · ${escapeHtml(artwork.date)}` : ""}${location ? ` · ${escapeHtml(location)}` : ""}</p>
+${documentation}
  <p>${escapeHtml(description)}</p>
  <p><a href="../../?work=${encodeURIComponent(artwork.id)}">Open this artwork in the Mosaic</a></p>
 </main>
-<script>
+${licensed ? '' : `<script>
 const target=new URL('/mosaic/',location.origin);
 for(const [key,value] of new URLSearchParams(location.search))target.searchParams.set(key,value);
 target.searchParams.set('work','${artwork.id}');
 location.replace(target);
-</script>
+</script>`}
 </body>
 </html>
 `;
 }
 
-function socialImage(artwork, output) {
-  const overlaps = data.tiles.filter(
-    (tile) =>
-      tile.x < artwork.x + artwork.width &&
-      tile.x + tile.width > artwork.x &&
-      tile.y < artwork.y + artwork.height &&
-      tile.y + tile.height > artwork.y,
-  );
-  const args = [
-    "-hide_banner",
-    "-loglevel",
-    "error",
-    "-f",
-    "lavfi",
-    "-i",
-    `color=c=0x14100c:s=${artwork.width}x${artwork.height}:r=1`,
-  ];
-  for (const tile of overlaps) args.push("-i", path.join(mosaicDir, tile.path));
-
-  const filters = ["[0:v]format=rgb24[base0]"];
-  overlaps.forEach((tile, index) => {
-    const left = Math.max(artwork.x, tile.x);
-    const top = Math.max(artwork.y, tile.y);
-    const right = Math.min(artwork.x + artwork.width, tile.x + tile.width);
-    const bottom = Math.min(artwork.y + artwork.height, tile.y + tile.height);
-    const width = right - left;
-    const height = bottom - top;
-    const sourceX = left - tile.x;
-    const sourceY = top - tile.y;
-    const destinationX = left - artwork.x;
-    const destinationY = top - artwork.y;
-    filters.push(`[${index + 1}:v]crop=${width}:${height}:${sourceX}:${sourceY}[piece${index}]`);
-    filters.push(
-      `[base${index}][piece${index}]overlay=${destinationX}:${destinationY}:shortest=1[base${index + 1}]`,
-    );
-  });
-  filters.push(
-    `[base${overlaps.length}]scale=1200:630:force_original_aspect_ratio=decrease:flags=lanczos,pad=1200:630:(ow-iw)/2:(oh-ih)/2:color=0x14100c[out]`,
-  );
-  args.push(
-    "-filter_complex",
-    filters.join(";"),
-    "-map",
-    "[out]",
-    "-frames:v",
-    "1",
-    "-q:v",
-    "3",
-    "-y",
-    output,
-  );
-  execFileSync("ffmpeg", args, { stdio: "pipe" });
-}
 
 const routes = artworkRoutes(data.artworks);
 const artDir = path.join(mosaicDir, "art");
@@ -213,7 +164,18 @@ for (const artwork of data.artworks) {
   await mkdir(routeDir, { recursive: true });
   await writeFile(path.join(routeDir, "index.html"), routePage(artwork, routes[artwork.id]));
   const output = path.join(socialDir, `${artwork.id}.jpg`);
-  if (makeSocial && (forceSocial || !existsSync(output))) socialImage(artwork, output);
+  if (artwork.licensed_documentation) await rm(output, {force: true});
+  else if (makeSocial && (forceSocial || !existsSync(output))) socialImage(artwork, output, mosaicDir);
+}
+
+
+const aliases = JSON.parse(await readFile(path.join(mosaicDir, 'art-aliases.json'), 'utf8'));
+for (const {route, target} of Object.values(aliases)) {
+  const artwork = data.artworks.find(art => art.id === target);
+  if (!artwork || !routes[target]) throw new Error(`Missing retained artwork: ${target}`);
+  const routeDir = path.join(artDir, route);
+  await mkdir(routeDir, {recursive: true});
+  await writeFile(path.join(routeDir, 'index.html'), routePage(artwork, routes[target]));
 }
 
 const sitemapUrls = [
@@ -230,3 +192,14 @@ await writeFile(path.join(mosaicDir, "sitemap.xml"), sitemap);
 console.log(
   `Generated ${data.artworks.length} artwork routes${makeSocial ? " and social previews" : ""}.`,
 );
+
+const creditsPath = path.join(mosaicDir, "attribution.html");
+let credits = await readFile(creditsPath, "utf8");
+credits = credits.replace(/\n      <!-- Licensed documentation -->[\s\S]*?<!-- End licensed documentation -->/g, '');
+const objects = new Map();
+for (const art of data.artworks) if (art.licensed_documentation) objects.set(art.licensed_documentation.collection_credit, art.licensed_documentation);
+const records = [...objects.values()].map(doc => `<article class="credit-card"><h2>${escapeHtml(doc.title)}</h2><div style="white-space:pre-line">${['designation', 'title', 'date', 'medium', 'dimensions', 'collection_credit', 'photo_credit'].map(key => `<p>${escapeHtml(doc[key])}</p>`).join('')}</div></article>`).join('\n');
+const section = `\n      <!-- Licensed documentation --><section class="credit-list" aria-label="Licensed photograph documentation">${records}</section><!-- End licensed documentation -->\n`;
+credits = credits.replace('      <a class="attribution-back"', section + '      <a class="attribution-back"');
+credits = credits.replace('Openly licensed photographs.', 'Photograph credits.').replace('Credits and open-license sources', 'Credits and sources');
+await writeFile(creditsPath, credits);

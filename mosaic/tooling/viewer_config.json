@@ -1,0 +1,4 @@
+{
+  "_comment": "Set ga_measurement_id to the GA4 measurement ID (G-XXXXXXXXXX) for the hosted mosaic page, then re-run build_viewer_v2.py. Leave null to ship the viewer with analytics disabled.",
+  "ga_measurement_id": "G-K0V3J9TLBF"
+}
