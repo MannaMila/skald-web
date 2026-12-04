@@ -49,7 +49,7 @@ class LicensedArtworkTests(unittest.TestCase):
         self.assertEqual(tile.getpixel((x + 78, y + 130)), (0, 255, 0))
         self.assertEqual(tile.getpixel((x - 1, y)), tile.getpixel((0, 0)))
 
-    def test_social_and_pyramid_backgrounds_remove_licensed_pixels_before_resize(self):
+    def test_pyramid_background_removes_licensed_pixels_before_source_tiles_are_repainted(self):
         licensed = module('licensed_images')
         source = Image.new('RGB', (30, 20), '#ff0000')
         layout = [{'pics': [{'id': 'licensed', 'cell_x': 0, 'cell_y': 0, 'cell_w': 10, 'cell_h': 20},

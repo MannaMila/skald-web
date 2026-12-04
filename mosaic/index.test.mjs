@@ -623,7 +623,7 @@ test("all artworks have permanent index pages and social cards", async () => {
     const slug = routes[artwork.id];
     assert.ok(slug, `missing route for ${artwork.id}`);
     await access(new URL(`./art/${slug}/index.html`, import.meta.url));
-    if (!artwork.licensed_documentation) await access(new URL(`./social/${artwork.id}.jpg`, import.meta.url));
+    await access(new URL(`./social/${artwork.id}.jpg`, import.meta.url));
   }
 
   const sample = artworks.find(({ id }) => id === "ngv-waterhouse-ulysses-sirens");
@@ -676,7 +676,7 @@ test("Greek library keeps Iliad and Odyssey book navigation and artwork routes",
 
   for (const artwork of library) {
     await access(new URL(`./art/${routes[artwork.id]}/index.html`, import.meta.url));
-    if (!artwork.licensed_documentation) await access(new URL(`./social/${artwork.id}.jpg`, import.meta.url));
+    await access(new URL(`./social/${artwork.id}.jpg`, import.meta.url));
   }
   assert.ok(routes["ngv-waterhouse-ulysses-sirens"]);
 });

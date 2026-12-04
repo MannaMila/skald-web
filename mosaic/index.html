@@ -94,8 +94,7 @@ button:hover{border-color:var(--gold-dim);color:var(--gold)}
 #art-pane{flex:1.15;min-width:0;background:#0e0b08;position:relative;padding:34px;overflow:hidden;
  touch-action:none;cursor:grab;outline:none}
 #art-pane.dragging{cursor:grabbing}
-#art-pane.licensed{cursor:default}
-#art-pane.licensed #art-help,#art-pane.licensed #art-zoom{display:none}
+#art-pane.licensed{padding-bottom:84px}
 #art-pane.licensed canvas{border:0;box-shadow:none}
 .licensed-documentation{white-space:pre-line;font-size:14px;line-height:1.5;color:var(--paper-deep)}
 .licensed-documentation p{margin:0 0 8px}
@@ -1360,16 +1359,15 @@ function updateExplorationUrl(state,mode='push'){
 function setMeta(selector,value){const element=document.querySelector(selector);if(element)element.setAttribute('content',value)}
 function setCanonical(value){const link=document.querySelector('link[rel="canonical"]');if(link)link.href=value}
 function artworkDescription(w){
- if(w.licensed_documentation)return BASE_META.description;
  const context=w.blurb||w.caption||`${w.title} by ${w.creator}.`;
  const book=w.work_id?` Explore its place in ${w.work_title}.`:(w.book?` Explore its place in Book ${ROMAN[w.book]} of the Odyssey.`:'');
  return `${context}${book}`.slice(0,260);
 }
 function updateArtworkMetadata(w){
  const title=`${w.title} — ${w.creator} · The Greeks in Art`;
- const description=w.licensed_documentation?BASE_META.description:artworkDescription(w),url=artworkUrl(w);
- const image=w.licensed_documentation?BASE_META.image:`${location.origin}/mosaic/social/${encodeURIComponent(w.id)}.jpg`;
- const alt=w.licensed_documentation?BASE_META.imageAlt:`${w.title} by ${w.creator}`;
+ const description=artworkDescription(w),url=artworkUrl(w);
+ const image=`${location.origin}/mosaic/social/${encodeURIComponent(w.id)}.jpg`;
+ const alt=`${w.title} by ${w.creator}`;
  document.title=title;setCanonical(url);
  setMeta('meta[name="description"]',description);
  setMeta('meta[property="og:title"]',title);setMeta('meta[property="og:description"]',description);
@@ -1608,7 +1606,7 @@ function usefulDetailScale(w,width,height){
  return Math.max(1,Math.floor(Math.min(8,raw)*10)/10);
 }
 function constrainDetail(){
- if(!detailView||detailView.artwork.licensed_documentation)return;
+ if(!detailView)return;
  const width=artPane.clientWidth,height=artPane.clientHeight;
  const scaledWidth=detailView.width*detailView.scale,scaledHeight=detailView.height*detailView.scale;
  detailView.x=scaledWidth<=width?(width-scaledWidth)/2:clamp(detailView.x,width-scaledWidth,0);
@@ -1630,7 +1628,7 @@ function fitDetail(w){
 }
 
 function setDetailZoom(next,px,py,method){
- if(!detailView||detailView.artwork.licensed_documentation)return;
+ if(!detailView)return;
  next=clamp(next,1,8);
  const ix=(px-detailView.x)/detailView.scale,iy=(py-detailView.y)/detailView.scale;
  detailView.x=px-ix*next;detailView.y=py-iy*next;detailView.scale=next;
@@ -1645,7 +1643,7 @@ function detailPoint(event){
  return{x:event.clientX-bounds.left,y:event.clientY-bounds.top};
 }
 function startDetailGesture(){
- if(!detailView||detailView.artwork.licensed_documentation)return;
+ if(!detailView)return;
  const pts=[...detailPointers.values()];
  if(pts.length===1){
   detailGesture={type:'pan',px:pts[0].x,py:pts[0].y,x:detailView.x,y:detailView.y};
@@ -1656,7 +1654,7 @@ function startDetailGesture(){
  }
 }
 artPane.addEventListener('wheel',event=>{
- if(!detailView||detailView.artwork.licensed_documentation)return;
+ if(!detailView)return;
  event.preventDefault();
  const bounds=artPane.getBoundingClientRect();
  const unit=event.deltaMode===1?16:event.deltaMode===2?bounds.height:1;
@@ -1664,14 +1662,14 @@ artPane.addEventListener('wheel',event=>{
  zoomDetailAt(detailView.scale*Math.exp(-delta*.0015),event.clientX,event.clientY,'wheel');
 },{passive:false});
 artPane.addEventListener('pointerdown',event=>{
- if(!detailView||detailView.artwork.licensed_documentation||event.target.closest('button,a')||(event.pointerType==='mouse'&&event.button!==0))return;
+ if(!detailView||event.target.closest('button,a')||(event.pointerType==='mouse'&&event.button!==0))return;
  event.preventDefault();
  try{artPane.setPointerCapture(event.pointerId)}catch{}
  detailPointers.set(event.pointerId,detailPoint(event));startDetailGesture();
  artPane.classList.add('dragging');artPane.focus({preventScroll:true});
 });
 artPane.addEventListener('pointermove',event=>{
- if(!detailPointers.has(event.pointerId)||!detailGesture||!detailView||detailView.artwork.licensed_documentation)return;
+ if(!detailPointers.has(event.pointerId)||!detailGesture||!detailView)return;
  detailPointers.set(event.pointerId,detailPoint(event));
  const pts=[...detailPointers.values()];
  if(detailGesture.type==='pan'&&pts.length===1){
@@ -1695,12 +1693,12 @@ function endDetailPointer(event){
 artPane.addEventListener('pointerup',endDetailPointer);
 artPane.addEventListener('pointercancel',endDetailPointer);
 artPane.addEventListener('dblclick',event=>{
- if(!detailView||detailView.artwork.licensed_documentation)return;
+ if(!detailView)return;
  const next=detailView.scale>1.01?1:2;
  zoomDetailAt(next,event.clientX,event.clientY,'double_click');
 });
 artPane.addEventListener('keydown',event=>{
- if(!detailView||detailView.artwork.licensed_documentation)return;
+ if(!detailView)return;
  const bounds=artPane.getBoundingClientRect(),centerX=bounds.left+bounds.width/2;
  const centerY=bounds.top+bounds.height/2,step=48;
  if(['+','=','-','_','0','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){
@@ -1834,7 +1832,7 @@ function openModal(w,{historyMode='push'}={}){
   ${story?`<p class="blurb">${esc(story)}</p>`:''}
   ${status}
   <div class="share-actions" aria-label="Share this artwork">
-   ${w.licensed_documentation?'':'<button type="button" data-share>Share this artwork</button>'}
+   <button type="button" data-share>Share this artwork</button>
    <button type="button" data-copy>Copy link</button>
    <span class="share-status" aria-live="polite"></span>
   </div>

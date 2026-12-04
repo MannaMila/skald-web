@@ -1,6 +1,6 @@
 import {socialImage} from "./social-image.mjs";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -71,7 +71,6 @@ function escapeHtml(value) {
 }
 
 function descriptionFor(artwork) {
-  if (artwork.licensed_documentation) return "The Greeks in Art · every picture in its place in the text.";
   const context = artwork.blurb || artwork.caption || `${artwork.title} by ${artwork.creator}.`;
   const book = artwork.work_id
     ? ` Explore its place in ${artwork.work_author}'s ${artwork.work_title}, ${artwork.family_title}, ${artwork.citation_unit === "line" ? "line" : ["herodotus", "thucydides"].includes(artwork.work_id) ? "chapter" : "section"} ${artwork.line_anchor}.`
@@ -82,7 +81,7 @@ function descriptionFor(artwork) {
 function routePage(artwork, route) {
   const canonical = `${site}/mosaic/art/${route}/`;
   const licensed = artwork.licensed_documentation;
-  const image = licensed ? `${site}/mosaic/assets/og.jpg` : `${site}/mosaic/social/${encodeURIComponent(artwork.id)}.jpg`;
+  const image = `${site}/mosaic/social/${encodeURIComponent(artwork.id)}.jpg`;
   const documentation = licensed ? `<section class="licensed-documentation" aria-label="Photograph documentation">${['designation', 'title', 'date', 'medium', 'dimensions', 'collection_credit', 'photo_credit'].map(key => `<p>${escapeHtml(licensed[key])}</p>`).join('')}</section>` : '';
   const title = `${artwork.title} — ${artwork.creator} · ${artwork.work_id ? "The Greek Library" : "The Odyssey"} in Art`;
   const description = descriptionFor(artwork);
@@ -95,7 +94,7 @@ function routePage(artwork, route) {
     dateCreated: artwork.date || undefined,
     artform: artwork.medium || undefined,
     contentLocation: location || undefined,
-    image: licensed ? undefined : image,
+    image,
     url: canonical,
     description,
     sameAs: artwork.file_page_url || artwork.museum_url || undefined,
@@ -164,8 +163,7 @@ for (const artwork of data.artworks) {
   await mkdir(routeDir, { recursive: true });
   await writeFile(path.join(routeDir, "index.html"), routePage(artwork, routes[artwork.id]));
   const output = path.join(socialDir, `${artwork.id}.jpg`);
-  if (artwork.licensed_documentation) await rm(output, {force: true});
-  else if (makeSocial && (forceSocial || !existsSync(output))) socialImage(artwork, output, mosaicDir);
+  if (makeSocial && (forceSocial || !existsSync(output))) socialImage(artwork, output, mosaicDir);
 }
 
 

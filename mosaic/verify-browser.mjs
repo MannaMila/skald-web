@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
-import {readFile, writeFile, mkdtemp, mkdir, rm} from 'node:fs/promises';
+import {readFile, writeFile, copyFile, mkdtemp, mkdir, rm} from 'node:fs/promises';
 import {join, extname, resolve, sep} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
@@ -80,10 +80,12 @@ try {
   await send('Emulation.setTimezoneOverride',{timezoneId:'Europe/Paris'});
   for(const [label,width,height,mobile] of [['desktop',1440,1000,false],['phone',390,844,true]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
+    await send('Emulation.setTouchEmulationEnabled',{enabled:mobile,maxTouchPoints:2});
     await send('Page.navigate',{url:`${site}/mosaic/`});await ready();
     await delay(500);await shot(`${label}-wall`);
     const ids=await ev('data.artworks.filter(w=>w.licensed_documentation).map(w=>w.id)');
     assert.equal(ids.length,11);
+    if(!mobile)await copyFile(join(root,'mosaic/social',ids[0]+'.jpg'),join(out,'vmfa-link-preview.jpg'));
     const checks=[];
     for(const artworkId of ids){
       await ev(`openModal(data.artworks.find(w=>w.id===${JSON.stringify(artworkId)}),{historyMode:false});true`);
@@ -92,25 +94,70 @@ try {
         const w=detailView.artwork,d=w.licensed_documentation;
         const image=artSurface.getBoundingClientRect(),pane=artPane.getBoundingClientRect();
         const documentation=infoPane.querySelector('.licensed-documentation').innerText;
-        const before=detailView.scale;setDetailZoom(3,0,0,'probe');
+        const overlays=[artZoomOutput,document.getElementById('art-help')];
         return {id:w.id,fullImage:image.left>=pane.left&&image.top>=pane.top&&image.right<=pane.right+.5&&image.bottom<=pane.bottom+.5,
           aspectError:Math.abs(image.width/image.height/(w.asset_width/w.asset_height)-1),
           documentationComplete:Object.values(d).every(v=>documentation.includes(v)),
-          noOverlay:getComputedStyle(artZoomOutput).display==='none'&&getComputedStyle(document.getElementById('art-help')).display==='none',
-          noShareImage:!infoPane.querySelector('[data-share]'),scaleBefore:before,scaleAfter:detailView.scale,
+          controlsVisible:overlays.every(el=>getComputedStyle(el).display!=='none'),
+          noOverlay:overlays.every(el=>{const b=el.getBoundingClientRect();return b.top>=image.bottom||b.bottom<=image.top||b.right<=image.left||b.left>=image.right}),
+          shareEnabled:!!infoPane.querySelector('[data-share]'),scaleBefore:detailView.scale,
+          artworkCard:document.querySelector('meta[property="og:image"]').content.endsWith('/mosaic/social/'+w.id+'.jpg'),
           canvasLoaded:artCanvas.width>1&&artCanvas.height>1,infoScrollable:infoPane.scrollHeight>infoPane.clientHeight,
           image: {width:image.width,height:image.height}, pane:{width:pane.width,height:pane.height}};
       })()`);
       assert.ok(check.fullImage,`${label} ${artworkId}: whole image fits`);
       assert.ok(check.aspectError<.001,`${label} ${artworkId}: natural aspect`);
       assert.ok(check.documentationComplete,`${label} ${artworkId}: exact documentation`);
-      assert.ok(check.noOverlay&&check.noShareImage&&check.canvasLoaded);
-      assert.equal(check.scaleBefore,1);assert.equal(check.scaleAfter,1);
+      assert.ok(check.noOverlay&&check.controlsVisible&&check.shareEnabled&&check.artworkCard&&check.canvasLoaded,JSON.stringify(check));
+      assert.equal(check.scaleBefore,1);
       await shot(`${label}-${artworkId}`);
       if(mobile){
         await ev("infoPane.querySelector('.licensed-documentation').scrollIntoView({block:'end'});true");
         await shot(`${label}-${artworkId}-credits`);
       }
+      await ev('infoPane.scrollTop=0;true');
+      const point=await ev('(()=>{const b=artPane.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}})()');
+      await send('Input.dispatchMouseEvent',{type:'mouseWheel',...point,deltaX:0,deltaY:-240});
+      await delay(80);
+      check.wheelScale=await ev('detailView.scale');
+      assert.ok(check.wheelScale>1,`${label} ${artworkId}: wheel zoom`);
+      await ev('artPane.focus();true');
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'0'});
+      assert.equal(await ev('detailView.scale'),1);
+      await send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:2});
+      await send('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:2});
+      check.doubleClickScale=await ev('detailView.scale');
+      assert.equal(check.doubleClickScale,2);
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'+'});
+      check.keyboardScale=await ev('detailView.scale');
+      assert.ok(check.keyboardScale>2);
+      const before=await ev('({x:detailView.x,y:detailView.y})');
+      await send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});
+      await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:point.x+40,y:point.y+30,button:'left',buttons:1});
+      await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:point.x+40,y:point.y+30,button:'left',clickCount:1});
+      const after=await ev('({x:detailView.x,y:detailView.y})');
+      check.panMoved=Math.abs(after.x-before.x)>1||Math.abs(after.y-before.y)>1;
+      assert.ok(check.panMoved,`${label} ${artworkId}: pointer pan`);
+      if(artworkId===ids[0])await shot(`${label}-${artworkId}-zoomed`);
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'0'});
+      if(mobile){
+        const touch=(offset)=>[{x:point.x-50-offset,y:point.y,id:1},{x:point.x+50+offset,y:point.y,id:2}];
+        await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:touch(0)});
+        await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:touch(35)});
+        await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        check.pinchScale=await ev('detailView.scale');
+        assert.ok(check.pinchScale>1,`${artworkId}: touch pinch`);
+        await ev('fitDetail(detailView.artwork);true');
+      }
+      check.sharePayload=await ev(`(async()=>{
+        let payload;const original=Object.getOwnPropertyDescriptor(navigator,'share');
+        Object.defineProperty(navigator,'share',{configurable:true,value:async value=>{payload=value}});
+        infoPane.querySelector('[data-share]').click();
+        await new Promise(r=>setTimeout(r,0));
+        if(original)Object.defineProperty(navigator,'share',original);else delete navigator.share;
+        return payload;
+      })()`);
+      assert.ok(check.sharePayload.url.includes('/mosaic/art/'),`${artworkId}: native share invoked`);
       checks.push(check);
     }
     await ev("closeModal({historyMode:false});{const index=data.groups.findIndex(g=>g.work_id==='iliad'&&g.family_id==='iliad-23-book-23');setActiveGroup(index);flyToGroup(data.groups[index]);}true");
@@ -127,8 +174,8 @@ try {
         wholeImage:b.top>=0&&b.left>=0&&b.right<=innerWidth&&b.bottom<=innerHeight,
         aspectError:Math.abs((image.clientWidth/image.clientHeight)/(image.naturalWidth/image.naturalHeight)-1),
         documentation:!!document.querySelector('.licensed-documentation'),
-        genericCard:document.querySelector('meta[property="og:image"]').content.endsWith('/mosaic/assets/og.jpg')};})()`);
-      assert.ok(check.wholeImage&&check.documentation&&check.genericCard);
+        artworkCard:document.querySelector('meta[property="og:image"]').content.endsWith('/mosaic/social/'+${JSON.stringify(art.id)}+'.jpg')};})()`);
+      assert.ok(check.wholeImage&&check.documentation&&check.artworkCard);
       assert.ok(check.aspectError<.005);
       pageChecks.push(check);
       if(art===pages[0])await shot(`${label}-licensed-art-page`);

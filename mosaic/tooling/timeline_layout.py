@@ -568,11 +568,10 @@ def write_production():
     flat_small.save(pkg / 'mosaic/mosaic-v2-overview-4096.jpg', 'JPEG', quality=64, subsampling=2, optimize=True)
     flat_small.save(viewer / 'assets/overview.jpg', 'JPEG', quality=64, subsampling=2, optimize=True)
     from licensed_images import unlicensed_wall
-    social = unlicensed_wall(flat, layout, S.ASSETS, GROUND)
-    social.save(viewer / 'assets/social-overview.jpg', 'JPEG', quality=88)
+    flat.save(viewer / 'assets/social-overview.jpg', 'JPEG', quality=88)
 
     scale = max(1, round(9000 / W))
-    master = social.resize((W * scale, H * scale), Image.Resampling.BICUBIC)
+    master = unlicensed_wall(flat, layout, S.ASSETS, GROUND).resize((W * scale, H * scale), Image.Resampling.BICUBIC)
     positions = [p for cl in layout for p in cl['pics']]
     for p in positions:
         with Image.open(S.asset_path(S.ASSETS[p['id']])) as opened:

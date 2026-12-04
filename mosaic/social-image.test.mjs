@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtemp, mkdir, rm} from 'node:fs/promises';
+import {mkdtemp, mkdir, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
 import {socialImage} from './social-image.mjs';
 
-test('a new public-domain card uses the independent art asset; licensed photos cannot export', async () => {
+test('public-domain and licensed cards use the same independent art asset and layout', async () => {
   const root = await mkdtemp(join(tmpdir(), 'mosaic-social-test-'));
   try {
     await mkdir(join(root, 'assets/art'), {recursive: true});
@@ -15,6 +15,8 @@ test('a new public-domain card uses the independent art asset; licensed photos c
     socialImage({id:'test'}, output, root);
     const size = execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=s=x:p=0',output],{encoding:'utf8'}).trim();
     assert.equal(size,'1200x630');
-    assert.throws(()=>socialImage({id:'test',licensed_documentation:{title:'Licensed'}},output,root),/licensed/i);
+    const licensedOutput = join(root,'licensed-card.jpg');
+    socialImage({id:'test',licensed_documentation:{title:'Licensed'}},licensedOutput,root);
+    assert.deepEqual(await readFile(licensedOutput), await readFile(output));
   } finally {await rm(root,{recursive:true,force:true});}
 });

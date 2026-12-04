@@ -25,11 +25,16 @@ test('eleven licensed photographs retain complete documentation and uncropped ge
       assert.ok(attribution.includes(esc(doc[field])), `${artwork.id}: credits ${field}`);
     }
     assert.ok(page.includes(`../../assets/art/${artwork.id}.webp`));
-    assert.doesNotMatch(page, /\/social\/|location\.replace|object-fit:cover|border-radius/);
+    assert.doesNotMatch(page, /location\.replace|object-fit:cover|border-radius/);
     for (const metadata of page.matchAll(/<(?:title|meta)[^>]*[^]*?(?:<\/title>|>)/g)) {
       assert.doesNotMatch(metadata[0], /Virginia Museum|VMFA/i);
     }
-    await assert.rejects(access(new URL(`./social/${artwork.id}.jpg`, import.meta.url)));
+    await access(new URL(`./social/${artwork.id}.jpg`, import.meta.url));
+    const card = `https://skald.mannamila.com/mosaic/social/${artwork.id}.jpg`;
+    assert.ok(page.includes(`<meta property="og:image" content="${card}">`));
+    assert.ok(page.includes(`<meta name="twitter:image" content="${card}">`));
+    const structured = JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    assert.equal(structured.image, card);
     const tile = data.tiles.find(t => t.level === 3 && t.path === `assets/art/${artwork.id}.webp`);
     assert.ok(tile);
     assert.deepEqual([tile.x, tile.y, tile.width, tile.height], [artwork.x, artwork.y, artwork.width, artwork.height]);
@@ -37,14 +42,18 @@ test('eleven licensed photographs retain complete documentation and uncropped ge
   assert.equal(objects.size, 6);
 });
 
-test('licensed modal documents the image, hides overlays, and holds the whole photograph in view', () => {
+test('licensed modal retains documentation, normal zoom/pan/share controls, and a clear fitted photograph', () => {
   assert.match(html, /function licensedDocumentation\(w\)/);
   assert.match(html, /\$\{licensedDocumentation\(w\)\}/);
-  assert.match(html, /#art-pane\.licensed #art-help,#art-pane\.licensed #art-zoom\{display:none\}/);
-  assert.match(html, /if\(!detailView\|\|detailView\.artwork\.licensed_documentation\)return/);
+  assert.doesNotMatch(html, /#art-pane\.licensed[^}]*display:none/);
+  assert.doesNotMatch(html, /detailView\.artwork\.licensed_documentation/);
+  assert.match(html, /#art-pane\.licensed\{padding-bottom:84px\}/);
+  assert.match(html, /^   <button type="button" data-share>Share this artwork<\/button>$/m);
+  assert.doesNotMatch(html, /licensed_documentation\?[^\n]*data-share/);
   assert.match(html, /artPane\.classList\.toggle\('licensed',!!w\.licensed_documentation\)/);
-  assert.match(html, /w\.licensed_documentation\?BASE_META\.image/);
-  assert.match(html, /w\.licensed_documentation\?BASE_META\.description/);
+  assert.doesNotMatch(html, /w\.licensed_documentation\?BASE_META\./);
+  assert.doesNotMatch(html, /if\(w\.licensed_documentation\)return BASE_META/);
+  assert.match(html, /const image=`\$\{location.origin\}\/mosaic\/social\/\$\{encodeURIComponent\(w.id\)\}.jpg`/);
   const start = html.indexOf('function licensedDocumentation(w)');
   const end = html.indexOf('\nfunction ', start + 1);
   const context = {esc};
