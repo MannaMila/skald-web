@@ -101,6 +101,7 @@ try {
           controlsVisible:overlays.every(el=>getComputedStyle(el).display!=='none'),
           noOverlay:overlays.every(el=>{const b=el.getBoundingClientRect();return b.top>=image.bottom||b.bottom<=image.top||b.right<=image.left||b.left>=image.right}),
           shareEnabled:!!infoPane.querySelector('[data-share]'),scaleBefore:detailView.scale,
+          odysseyReaderBlurb:!w.work_id&&!MUSEUM_SHOTS.has(w.id)?infoPane.querySelector('.cta-footnote').textContent.trim():null,
           artworkCard:document.querySelector('meta[property="og:image"]').content.endsWith('/mosaic/social/'+w.id+'.jpg'),
           canvasLoaded:artCanvas.width>1&&artCanvas.height>1,infoScrollable:infoPane.scrollHeight>infoPane.clientHeight,
           image: {width:image.width,height:image.height}, pane:{width:pane.width,height:pane.height}};
@@ -110,7 +111,12 @@ try {
       assert.ok(check.documentationComplete,`${label} ${artworkId}: exact documentation`);
       assert.ok(check.noOverlay&&check.controlsVisible&&check.shareEnabled&&check.artworkCard&&check.canvasLoaded,JSON.stringify(check));
       assert.equal(check.scaleBefore,1);
+      if(check.odysseyReaderBlurb!==null)assert.equal(check.odysseyReaderBlurb,'Skald anchors every artwork to its exact lines of the poem — read the Greek and a classic translation, with the art appearing right where it happens.');
       await shot(`${label}-${artworkId}`);
+      if(!mobile&&artworkId===ids[0]){
+        await ev("infoPane.querySelector('.cta-footnote').scrollIntoView({block:'end'});true");
+        await shot('desktop-reader-copy');
+      }
       if(mobile){
         await ev("infoPane.querySelector('.licensed-documentation').scrollIntoView({block:'end'});true");
         await shot(`${label}-${artworkId}-credits`);

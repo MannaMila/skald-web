@@ -983,7 +983,7 @@ function openModal(w,{historyMode='push'}={}){
        :(w.work_id?`Read ${esc(w.work_title)} in Skald`:(w.book?`Read Book ${ROMAN[w.book]} in Skald`:'Explore the Odyssey in Skald'))}</h3>
      <p class="cta-footnote">${w.work_id?'Read the Greek and the translation alongside this picture in Skald.':MUSEUM_SHOTS.has(w.id)
        ?'Skald’s museum gallery tracks where each artifact hangs today — and the reader anchors every placed artwork to its exact lines of the poem.'
-       :'Skald anchors every artwork to its exact lines of the poem — read the Greek, a classic translation, and the story retold, with the art appearing right where it happens.'}</p>
+       :'Skald anchors every artwork to its exact lines of the poem — read the Greek and a classic translation, with the art appearing right where it happens.'}</p>
     </div>
    </div>
   </div>
