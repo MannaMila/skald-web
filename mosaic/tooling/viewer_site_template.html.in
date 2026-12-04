@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="/mosaic/">
+<title>Skald · The Greeks in Art</title>
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="description" content="The Greeks in Art · every picture in its place in the text. Explore __COUNT__ pictures across the Odyssey and the Greek library.">
+<link rel="canonical" href="https://skald.mannamila.com/mosaic/">
+<meta name="theme-color" content="#14100C">
+<meta property="og:title" content="Skald · The Greeks in Art">
+<meta property="og:description" content="The Greeks in Art · every picture in its place in the text.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://skald.mannamila.com/mosaic/">
+<meta property="og:image" content="https://skald.mannamila.com/mosaic/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Greeks in Art mosaic, arranged by work and book.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Skald · The Greeks in Art">
+<meta name="twitter:description" content="The Greeks in Art · every picture in its place in the text.">
+<meta name="twitter:image" content="https://skald.mannamila.com/mosaic/assets/og.jpg">
+<meta name="twitter:image:alt" content="The Greeks in Art mosaic, arranged by work and book.">
+<style>
+@font-face{font-family:'Cormorant';src:url('fonts/cormorant_garamond_semibold.ttf');font-weight:600}
+@font-face{font-family:'Cormorant';src:url('fonts/cormorant_garamond_medium.ttf');font-weight:500}
+@font-face{font-family:'CormorantItal';src:url('fonts/cormorant_garamond_medium_italic.ttf');font-style:italic}
+@font-face{font-family:'NotoSerif';src:url('fonts/noto_serif_regular.ttf')}
+:root{
+ --canvas:#100d0a;--panel:#1E1813;--panel-edge:#3A2E22;--paper:#F1E5CD;--paper-deep:#E3D0AD;
+ --ink:#211B16;--muted:#8C7B64;--accent:#A4482E;--gold:#C59A4A;--gold-dim:#8A6B33;--frame:#5B4939;
+ --vh:100%;
+ --safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);
+ --safe-r:env(safe-area-inset-right,0px);--safe-t:env(safe-area-inset-top,0px);
+ color-scheme:dark;
+}
+@supports (height:100dvh){:root{--vh:100dvh}}
+*{box-sizing:border-box}
+/* --vh is refreshed from visualViewport so mobile browser chrome (address bar,
+   gesture bar) can never push the fixed topbar or rail outside the visible area. */
+html,body{width:100%;height:100%;height:var(--vh);margin:0;overflow:hidden;background:var(--canvas);
+ font-family:'NotoSerif',Georgia,serif;color:var(--paper)}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#stage.dragging{cursor:grabbing}
+#atlas{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none}
+#atlas img{position:absolute;display:block;max-width:none;-webkit-user-drag:none}
+#atlas img[data-src]{visibility:hidden}
+#hover{position:absolute;border:3px solid var(--gold);box-shadow:0 0 0 3px #0008,0 0 34px #C59A4A55;
+ pointer-events:none;display:none;border-radius:2px}
+#grouphover{position:absolute;border:2px solid var(--gold-dim);pointer-events:none;display:none;border-radius:4px}
+
+#topbar{position:fixed;left:0;right:0;top:0;height:58px;display:flex;align-items:center;gap:18px;
+ flex-wrap:nowrap;padding:0 calc(22px + var(--safe-r)) 0 calc(22px + var(--safe-l));
+ background:linear-gradient(#14100Cf2,#14100Cd8 78%,transparent);z-index:5;pointer-events:none}
+#topbar .brand{font-family:'Cormorant';font-weight:600;font-size:21px;letter-spacing:.24em;color:var(--gold);
+ flex:none;white-space:nowrap}
+#topbar .tag{font-size:12.5px;color:var(--muted);font-style:italic;font-family:'CormorantItal';font-size:16px;
+ flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .spacer{flex:1 1 0;min-width:0}
+#topbar #zoomers{display:contents}
+#topbar button,#topbar a{pointer-events:auto;flex:none;white-space:nowrap}
+#topbar #credits,#topbar #privacy{border:1px solid var(--frame);background:#211a15;
+ color:var(--paper);border-radius:999px;padding:8px 15px;
+ font:600 13px 'NotoSerif',Georgia,serif;text-decoration:none}
+#topbar #credits:hover,#topbar #privacy:hover{border-color:var(--gold-dim);color:var(--gold)}
+button{border:1px solid var(--frame);background:#211a15;color:var(--paper);border-radius:999px;
+ padding:8px 15px;font:600 13px 'NotoSerif',Georgia,serif;cursor:pointer}
+button:hover{border-color:var(--gold-dim);color:var(--gold)}
+
+#rail{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));z-index:5;
+ display:flex;align-items:center;gap:8px;padding:9px 14px;background:#171310ee;border:1px solid var(--frame);
+ border-radius:18px;box-shadow:0 12px 40px #000a;max-width:calc(100vw - 24px)}
+#nav-main{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}
+#nav-main::-webkit-scrollbar{display:none}
+#nav-main button{font-size:12px;padding:7px 10px}
+#nav-main button.active{background:var(--gold);color:var(--ink)}
+#current-place{font-size:11px;color:var(--paper-deep);white-space:nowrap;max-width:180px;
+ overflow:hidden;text-overflow:ellipsis;border-left:1px solid var(--frame);padding-left:10px}
+#nav-panel{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(75px + var(--safe-b));
+ display:flex;flex-wrap:wrap;gap:5px;max-width:min(760px,calc(100vw - 24px));max-height:42vh;overflow:auto;
+ padding:14px;background:#171310f5;border:1px solid var(--frame);border-radius:16px;box-shadow:0 18px 60px #000b}
+#nav-panel[hidden]{display:none}
+#nav-panel .bk{font-size:13px;padding:6px 9px}
+#nav-panel .bk.active{background:var(--gold);color:var(--ink)}
+.nav-open #zoomers{display:none!important}
+
+#veil{position:fixed;inset:0;background:#0b0805cc;backdrop-filter:blur(6px);z-index:8;display:none}
+#modal{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;padding:26px}
+#modal.open,#veil.open{display:flex}
+#sheet{display:flex;gap:0;max-width:min(1240px,96vw);max-height:92vh;width:100%;
+ background:var(--panel);border:1px solid var(--panel-edge);border-radius:18px;overflow:hidden;
+ box-shadow:0 40px 120px #000d,0 0 0 1px #00000088}
+#art-pane{flex:1.15;min-width:0;background:#0e0b08;position:relative;padding:34px;overflow:hidden;
+ touch-action:none;cursor:grab;outline:none}
+#art-pane.dragging{cursor:grabbing}
+#art-pane.licensed{padding-bottom:84px}
+#art-pane.licensed canvas{border:0;box-shadow:none}
+.licensed-documentation{white-space:pre-line;font-size:14px;line-height:1.5;color:var(--paper-deep)}
+.licensed-documentation p{margin:0 0 8px}
+#art-pane:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+#art-surface{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;user-select:none}
+#art-surface canvas{display:block;width:100%;height:100%;box-shadow:0 18px 60px #000c;
+ border:1px solid #00000066;pointer-events:none}
+#art-help,#art-zoom{position:absolute;bottom:14px;z-index:1;margin:0;padding:5px 9px;border-radius:999px;
+ color:var(--paper);background:#14100Ccc;font:500 11px 'NotoSerif',Georgia,serif;pointer-events:none}
+#art-help{left:16px}#art-zoom{right:16px;font-variant-numeric:tabular-nums}
+#art-zoom.past-detail{color:#E8A683;border:1px solid var(--accent)}
+#info-pane{flex:1;min-width:340px;max-width:520px;overflow-y:auto;padding:34px 36px 30px;scrollbar-width:thin}
+#info-pane .overline{font-size:11.5px;letter-spacing:.22em;color:var(--gold-dim);text-transform:uppercase;margin:0 0 10px}
+#info-pane h2{font-family:'Cormorant';font-weight:600;font-size:31px;line-height:1.12;margin:0 0 8px;color:var(--paper)}
+#info-pane .maker{font-size:14.5px;color:var(--paper-deep);margin:0 0 4px}
+#info-pane .museum{font-size:13px;color:var(--muted);margin:0 0 14px}
+#info-pane .onview{display:inline-block;font-size:10.5px;letter-spacing:.14em;color:var(--gold);
+ border:1px solid var(--gold-dim);border-radius:999px;padding:3px 10px;margin:0 0 14px}
+#info-pane .blurb{font-size:14px;line-height:1.62;color:var(--paper-deep);margin:0 0 18px}
+.passage{border-left:2px solid var(--gold-dim);padding:4px 0 4px 18px;margin:0 0 18px}
+.passage .lines{font-family:'CormorantItal';font-style:italic;font-size:19px;line-height:1.5;color:var(--paper);white-space:pre-line}
+.passage .ref{font-size:12px;color:var(--gold-dim);margin-top:8px}
+.poetry-shot{display:none}
+.links{font-size:12.5px;margin:0 0 22px}
+.links a{color:var(--gold);text-decoration:none;border-bottom:1px solid #C59A4A44}
+.links a:hover{border-bottom-color:var(--gold)}
+.share-actions{display:flex;align-items:center;gap:8px;min-height:34px;margin:0 0 14px}
+.share-actions button{padding:6px 11px;font-size:11px;background:#171310}
+.share-status{min-width:0;color:var(--gold);font-size:11px}
+#close{position:absolute;top:16px;right:16px;z-index:2;width:38px;height:38px;border-radius:50%;
+ font-size:17px;line-height:1;padding:0}
+.screenshot-open{-webkit-appearance:none;appearance:none;cursor:zoom-in;text-align:inherit}
+.phone.screenshot-open{display:block}
+.screenshot-open:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+#shot-modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+ padding:16px;background:#090705f2;backdrop-filter:blur(10px)}
+#shot-modal.open{display:flex}
+#shot-stage{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0}
+#shot-image{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;
+ border:1px solid var(--frame);border-radius:18px;background:#000;box-shadow:0 28px 100px #000}
+#shot-close{position:absolute;top:var(--shot-top,16px);left:var(--shot-left,16px);z-index:2;
+ width:44px;height:44px;padding:0;border-color:var(--gold-dim);border-radius:50%;
+ background:#14100Cee;font-size:18px;line-height:1}
+#shot-actions{position:absolute;top:var(--shot-top,16px);right:var(--shot-right,16px);z-index:2;
+ display:flex;flex-direction:column;gap:7px;
+ width:min(176px,calc(100% - 84px));padding:8px;background:#14100Ceb;border:1px solid var(--frame);
+ border-radius:12px;box-shadow:0 12px 36px #000b}
+.shot-store{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 9px;
+ border:1px solid var(--gold-dim);border-radius:8px;color:var(--paper);background:#211a15;
+ font:600 10.5px/1.2 'NotoSerif',Georgia,serif;text-decoration:none;text-align:center}
+.shot-store:hover{border-color:var(--gold);color:var(--paper)}
+.shot-store svg{width:13px;height:13px;fill:currentColor;flex:none}
+
+.skald-cta{display:flex;flex-direction:column;gap:14px;background:#171310;border:1px solid var(--panel-edge);
+ border-radius:14px;padding:18px;margin:0 0 10px}
+.cta-top{display:flex;flex-direction:column;gap:8px}
+.in-app-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.in-app{flex:none;font-size:11px;letter-spacing:.2em;color:var(--gold-dim);text-transform:uppercase;margin:0}
+.in-app-note{min-width:0;margin:0;color:var(--muted);font-size:10px;line-height:1.25;text-align:right}
+.cta-availability{margin:0;color:var(--muted);font-size:10px;line-height:1.3;text-align:center}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.badge{font-family:'NotoSerif',Georgia,serif;font-size:11px;line-height:1.25;padding:7px 9px;min-height:40px;
+ border:1px solid var(--gold-dim);border-radius:8px;color:var(--paper);text-decoration:none;text-align:center;
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.badge:hover{border-color:var(--gold);background:#211a12;color:var(--paper)}
+.badge b{color:inherit;font-weight:600}
+.badge svg{width:13px;height:13px;fill:currentColor;flex:none}
+.cta-body{display:grid;grid-template-columns:minmax(88px,118px) minmax(0,1fr);gap:18px;align-items:center}
+.phone{width:100%;border-radius:16px;border:2px solid var(--frame);background:#000;
+ padding:5px;box-shadow:0 10px 34px #000b;align-self:flex-start}
+.phone img{width:100%;display:block;border-radius:11px}
+.cta-copy{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-start;gap:10px}
+.cta-copy h3{font-family:'Cormorant';font-weight:600;font-size:22px;line-height:1.15;margin:0;color:var(--paper)}
+.cta-footnote{font-size:12.5px;line-height:1.55;color:var(--muted);margin:0}
+.no-shot .phone{display:none}
+.no-shot .cta-body{grid-template-columns:minmax(0,1fr)}
+
+/* ---- tablet / narrow desktop: one tidy topbar row, no phone collapse ---- */
+@media (max-width:1000px){
+ #topbar{gap:12px;padding:0 calc(16px + var(--safe-r)) 0 calc(16px + var(--safe-l))}
+ #topbar .brand{font-size:19px;letter-spacing:.18em}
+ #topbar .tag{font-size:15px}
+ #topbar .tag .tag-more{display:none}
+ #topbar #credits,#topbar #privacy,#topbar button{padding:8px 12px;font-size:12.5px}
+}
+
+@media (max-width:860px){
+ #sheet{flex-direction:column;overflow-y:auto}
+ #art-pane{flex:none;height:44vh;min-height:260px;max-height:44vh;padding:20px}
+ #info-pane{max-width:none;min-width:0}
+}
+
+/* ---- phones ---- */
+@media (max-width:600px){
+ #topbar{height:calc(52px + var(--safe-t));padding-top:var(--safe-t);gap:7px;
+  padding-right:calc(10px + var(--safe-r));padding-left:calc(10px + var(--safe-l))}
+ #topbar .brand{font-size:16px;letter-spacing:.1em;word-spacing:-.14em}
+ #topbar .tag{display:none}
+ #topbar #credits,#topbar #privacy,#topbar button{padding:0 12px;height:38px;font-size:12.5px;
+  display:inline-flex;align-items:center;justify-content:center}
+ #topbar #fullscreen{padding:0 11px;font-size:15px}
+ #topbar #fullscreen .fs-label{display:none}
+ /* zoom cluster leaves the crowded topbar and sits above the book rail */
+ #topbar #zoomers{display:flex;gap:7px;position:fixed;z-index:5;
+  right:calc(10px + var(--safe-r));bottom:calc(106px + var(--safe-b))}
+ #topbar #zoomers button{min-width:38px;background:#211a15e8;
+  box-shadow:0 6px 20px #000a}
+
+ #rail{left:calc(8px + var(--safe-l));right:calc(8px + var(--safe-r));transform:none;
+  max-width:none;bottom:calc(10px + var(--safe-b));gap:3px;padding:6px 8px;border-radius:15px;
+  flex-direction:column;align-items:stretch}
+ #nav-main{width:100%}
+ #nav-main button{font-size:11px;padding:7px 8px}
+ #current-place{max-width:none;font-size:10px;padding:2px 6px 0;border-left:0;
+  border-top:1px solid var(--frame);text-align:center}
+ #nav-panel{left:0;right:0;transform:none;bottom:calc(88px + var(--safe-b));max-width:none;
+  max-height:50vh;border-radius:18px 18px 0 0;padding:14px}
+
+ #modal{padding:0}
+ #sheet{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;border:none;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ #art-pane{flex:none;height:38%;min-height:220px;max-height:340px;padding:12px}
+ #art-help{left:10px;bottom:10px;max-width:calc(100% - 78px);overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+ #art-zoom{right:10px;bottom:10px}
+ #close{top:10px;right:10px;width:44px;height:44px;background:#211a15e8}
+ #info-pane{flex:1 0 auto;overflow:visible;padding:12px 16px calc(24px + var(--safe-b));max-width:none;min-width:0}
+ #info-pane .overline{margin-bottom:6px}
+ #info-pane h2{font-size:25px;margin-bottom:6px}
+ #info-pane .museum{margin-bottom:8px}
+ #info-pane .blurb{font-size:13px;line-height:1.45;margin-bottom:8px}
+ #info-pane .onview{margin-bottom:10px}
+ .share-actions{gap:6px;margin-bottom:10px}
+ .share-actions button{padding:5px 9px;font-size:10px}
+ .passage .lines{font-size:17px}
+ .skald-cta{gap:8px;padding:10px}
+ .cta-top{gap:6px}
+ .badges{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .badge{min-height:36px;font-size:10px;padding:5px 6px;gap:5px}
+ .badge svg{width:12px;height:12px}
+ .cta-body{display:flow-root}
+ .cta-body .phone{float:left;width:min(25vw,82px);margin:0 12px 6px 0}
+ .cta-copy{display:block}
+ .cta-copy h3{font-size:18px;line-height:1.1;margin-bottom:6px}
+ .cta-footnote{font-size:11px;line-height:1.4}
+ .no-shot .cta-body{display:block}
+}
+
+@media (max-width:600px) and (orientation:portrait){
+ .skald-cta .cta-body{display:none}
+ .passage.has-poetry-shot{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:10px;align-items:end}
+ .poetry-shot{display:block;width:52px;justify-self:end;border:1px solid var(--frame);border-radius:9px;
+  background:#000;padding:3px;box-shadow:0 6px 18px #0009}
+ .poetry-shot img{display:block;width:100%;border-radius:6px}
+ #shot-modal{padding:10px}
+ #shot-image{border-radius:13px}
+ #shot-actions{width:142px;padding:6px;gap:5px}
+ .shot-store{min-height:32px;padding:5px 7px;font-size:9.5px}
+}
+
+@media (max-width:860px) and (orientation:landscape) and (max-height:600px){
+ #modal{padding:0}
+ #sheet{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;border:none;
+  flex-direction:row;overflow:hidden}
+ #art-pane{flex:.9;min-width:0;height:auto;min-height:0;max-height:none;padding:14px}
+ #info-pane{flex:1.1;min-width:0;max-width:none;overflow-y:auto;padding:16px 18px}
+ #info-pane h2{font-size:24px}
+ .skald-cta{gap:10px;padding:12px}
+ .in-app{font-size:9.5px}
+ .badge{min-height:36px;font-size:9.5px;padding:5px 6px;gap:5px}
+ .badge svg{width:11px;height:11px}
+ .cta-body{grid-template-columns:minmax(72px,90px) minmax(0,1fr);gap:10px;align-items:start}
+ .cta-copy h3{font-size:18px;line-height:1.1}
+ .cta-footnote{font-size:10.5px;line-height:1.35}
+ .no-shot .cta-body{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="atlas" role="img" aria-label="Skald Greek library art mosaic, grouped by work and book" style="width:__W__px;height:__H__px">
+  <img id="preview" src="assets/overview.webp" alt="" style="left:0;top:0;width:__W__px;height:__H__px">
+__TILES__
+  <div id="grouphover"></div>
+  <div id="hover"></div>
+ </div>
+</div>
+
+<div id="topbar">
+ <span class="brand">S K A L D</span>
+ <span class="tag">The Greeks in Art<span class="tag-more"> · every picture in its place in the text</span></span>
+ <span class="spacer"></span>
+ <a id="credits" href="./attribution.html">Credits</a>
+ <a id="privacy" href="/privacy/">Privacy</a>
+ <button id="fullscreen" aria-label="Toggle full screen">⛶<span class="fs-label">&nbsp;Full screen</span></button>
+ <span id="zoomers"><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit all</button><button id="plus" aria-label="Zoom in">+</button></span>
+</div>
+<nav id="rail" aria-label="Jump to work and book"><div id="nav-main"></div><output id="current-place" aria-live="polite">The timeline</output></nav>
+<div id="nav-panel" role="group" aria-label="Choose a book or work" hidden></div>
+
+<div id="veil"></div>
+<div id="modal" role="dialog" aria-modal="true">
+ <div id="sheet">
+  <div id="art-pane" tabindex="0" aria-label="Artwork detail. Scroll or pinch to zoom, drag to pan, and press 0 to fit.">
+   <button id="close" aria-label="Close">✕</button>
+   <div id="art-surface"><canvas id="art-canvas"></canvas></div>
+   <p id="art-help" aria-hidden="true">Scroll or pinch to zoom · drag to move</p>
+   <output id="art-zoom" aria-live="polite">1× / … detail</output>
+  </div>
+  <div id="info-pane"></div>
+ </div>
+</div>
+
+<div id="shot-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Skald reader screenshot">
+ <div id="shot-stage">
+  <img id="shot-image" alt="">
+  <button id="shot-close" aria-label="Close reader screenshot">✕</button>
+  <div id="shot-actions" aria-label="Get Skald">
+   <a class="shot-store" data-store="app_store" target="_blank" rel="noreferrer"><svg viewBox="0 0 384 512" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.7-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>Skald · App Store</a>
+   <a class="shot-store" data-store="google_play" target="_blank" rel="noreferrer"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></svg>Skald · Google Play</a>
+  </div>
+ </div>
+</div>
+
+<script src="art-resolutions.js"></script>
+<script src="art-routes.js"></script>
+<script>
+const data=__DATA__;
+const passages=__PASSAGES__;
+const SCREENS=__SCREENS__;
+const ART_SCREENS=new Set(__ART_SCREENS__);
+const MUSEUM_SHOTS=new Set(__MUSEUM_SHOTS__);
+const BOOK_SHOT_ART=__BOOK_SHOT_ART__;
+const GA_ID=__GA_ID__;
+const APP_STORE_URL='https://apps.apple.com/app/id6790579937';
+const APPLE_PROVIDER_TOKEN='129159233';
+const PLAY_PACKAGE='com.mannamila.skald';
+const UTM_SOURCE='odyssey-art-atlas',UTM_CAMPAIGN='mosaic-2026';
+const FREE_EDITION_LIVE=true;
+const FREE_BOOKS=new Set([1,2,9]);
+const INBOUND_CAMPAIGN_KEYS=['utm_id','utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+const BASE_META={
+ title:'Skald · The Greeks in Art',
+ description:"The Greeks in Art · every picture in its place in the text. Explore __COUNT__ pictures across the Odyssey and the Greek library.",
+ ogTitle:'Skald · The Greeks in Art',
+ ogDescription:'The Greeks in Art · every picture in its place in the text.',
+ url:'https://skald.mannamila.com/mosaic/',
+ image:'https://skald.mannamila.com/mosaic/assets/og.jpg',
+ imageAlt:'The Greeks in Art mosaic, arranged by work and book.'
+};
+
+function readInboundCampaign(search){
+ const source=new URLSearchParams(search),campaign=new URLSearchParams();
+ for(const key of INBOUND_CAMPAIGN_KEYS){const value=source.get(key);if(value)campaign.set(key,value)}
+ return campaign;
+}
+const inboundCampaign=readInboundCampaign(location.search);
+
+/* Analytics: never for European visitors (owner decision 2026-10-02), nor when
+   Global Privacy Control or Do Not Track is set. Decided here, in the browser,
+   before any request to Google: no tag, no gtag call, no cookie, no banner.
+   "European" is every Europe/* zone plus the EU and EEA zones outside it (the
+   app's EuTimeZones list); an unreadable or location-less zone counts as
+   European. */
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments)}
+const EUROPEAN_ZONES_OUTSIDE_EUROPE=['asia/nicosia','asia/famagusta','asia/istanbul',
+ 'atlantic/canary','atlantic/madeira','atlantic/azores','atlantic/reykjavik',
+ 'atlantic/faroe','atlantic/faeroe','atlantic/jan_mayen','arctic/longyearbyen',
+ 'africa/ceuta','america/cayenne','america/guadeloupe','america/martinique',
+ 'america/marigot','indian/reunion','indian/mayotte'];
+function analyticsAllowed(){
+ try{
+  if(!GA_ID)return false;
+  if(navigator.globalPrivacyControl||navigator.doNotTrack==='1'||
+   navigator.msDoNotTrack==='1'||window.doNotTrack==='1')return false;
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if(typeof tz!=='string'||tz.indexOf('/')<1)return false;
+  const zone=tz.toLowerCase();
+  if(zone.indexOf('europe/')===0||zone.indexOf('etc/')===0)return false;
+  return EUROPEAN_ZONES_OUTSIDE_EUROPE.indexOf(zone)<0;
+ }catch(e){return false}
+}
+const ANALYTICS_ON=analyticsAllowed();
+if(ANALYTICS_ON){
+ gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',
+  ad_user_data:'denied',ad_personalization:'denied'});
+ const s=document.createElement('script');s.async=true;
+ s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);
+ document.head.appendChild(s);
+ gtag('js',new Date());
+ /* skm_ prefix keeps the site's retire-analytics.js from expiring these cookies. */
+ gtag('config',GA_ID,{page_title:'Skald · The Greeks in Art',cookie_prefix:'skm',
+  cookie_domain:'none',cookie_path:'/mosaic/',allow_google_signals:false,
+  allow_ad_personalization_signals:false});
+}
+function track(name,params){if(ANALYTICS_ON)gtag('event',name,params)}
+const actionContext={sequence:0,artworksViewed:0,storeClicks:0,lastArtwork:null};
+/* Which work and section a picture or group belongs to. `book` on the events
+   stays the Odyssey book number (0 elsewhere), as earlier reports read it. */
+function workContext(x){
+ return{work_id:x.work_id||(x.book?'odyssey':'museum-catalog'),
+  section_id:x.family_id||'',shelf:x.shelf||(x.book?'epic':'')};
+}
+/* Library pictures carry a provider code where Odyssey pictures carry the
+   museum's name; the events name each museum one way. */
+const PROVIDER_NAMES={met:'The Metropolitan Museum of Art',rijksmuseum:'Rijksmuseum',
+ cma:'Cleveland Museum of Art',commons:'Wikimedia Commons',
+ 'Art Institute of Chicago':'The Art Institute of Chicago',
+ 'Wikimedia Commons (PD-Art)':'Wikimedia Commons','Wikimedia Commons (PD scan)':'Wikimedia Commons'};
+function museumName(w){
+ const name=w.museum||w.source_provider||'';
+ return PROVIDER_NAMES[name]||name;
+}
+function trackArtworkView(w){
+ const params={artwork_id:w.id,artwork_title:w.title,book:w.book||0,
+  museum:museumName(w),mosaic_index:w.index,...workContext(w),
+  interaction_sequence:++actionContext.sequence,
+  store_clicks_before_event:actionContext.storeClicks,
+  store_timing:actionContext.storeClicks>0?'after_store_click':'before_store_click'};
+ actionContext.artworksViewed+=1;actionContext.lastArtwork=w;
+ track('view_artwork',params);
+}
+function trackStoreClick(store,w,surface='artwork_modal'){
+ const last=actionContext.lastArtwork;
+ const campaign=campaignForArtwork(w);
+ const params={store,artwork_id:w.id,artwork_title:w.title,book:w.book||0,
+  museum:museumName(w),store_surface:surface,...workContext(w),
+  utm_id:campaign.get('utm_id')||'',utm_source:campaign.get('utm_source'),
+  utm_medium:campaign.get('utm_medium'),utm_campaign:campaign.get('utm_campaign'),
+  utm_content:campaign.get('utm_content'),utm_term:campaign.get('utm_term')||'',
+  interaction_sequence:++actionContext.sequence,
+  artworks_viewed_before_store:actionContext.artworksViewed,
+  store_clicks_before_event:actionContext.storeClicks,
+  store_timing:actionContext.artworksViewed>0?'after_artwork_view':'before_artwork_view',
+  last_artwork_id:last?last.id:'',last_artwork_title:last?last.title:''};
+ actionContext.storeClicks+=1;
+ track('click_store',params);
+}
+function utmContent(w){return w?(w.work_id?`lib-${w.work_id}-${w.id}`:`book${String(w.book||0).padStart(2,'0')}-${w.id}`):'atlas'}
+function campaignForArtwork(w){
+ const campaign=new URLSearchParams({
+  utm_source:UTM_SOURCE,utm_medium:'referral',utm_campaign:UTM_CAMPAIGN,utm_content:utmContent(w),
+  mosaic_artwork_id:w.id,mosaic_book:String(w.book||0)
+ });
+ for(const [key,value] of inboundCampaign)campaign.set(key,value);
+ return campaign;
+}
+/* App Store Connect counts a campaign only when the link carries the provider
+   token, and shows it only after several installs, so the mosaic uses one
+   token, not one per picture. A visitor who arrived on a campaign link keeps
+   that campaign and its content, as in the site's /campaign-links.js. */
+function appleCampaignToken(campaign){
+ let token=campaign.get('utm_campaign')||campaign.get('utm_source')||UTM_CAMPAIGN;
+ const content=inboundCampaign.get('utm_content');
+ if(content)token+='-'+content;
+ return token.replace(/[^A-Za-z0-9_.-]+/g,'-').slice(0,40).replace(/^-+|-+$/g,'');
+}
+function storeLinks(w){
+ const campaign=campaignForArtwork(w);
+ const apple=new URL(APP_STORE_URL),play=new URL('https://play.google.com/store/apps/details');
+ apple.searchParams.set('pt',APPLE_PROVIDER_TOKEN);
+ apple.searchParams.set('ct',appleCampaignToken(campaign));apple.searchParams.set('mt','8');
+ for(const key of INBOUND_CAMPAIGN_KEYS){const value=campaign.get(key);if(value)apple.searchParams.set(key,value)}
+ play.searchParams.set('id',PLAY_PACKAGE);
+ for(const [key,value] of campaign)play.searchParams.set(key,value);
+ play.searchParams.set('referrer',campaign.toString());
+ return{apple:apple.href,play:play.href};
+}
+
+function artworkPath(w){
+ const slug=(globalThis.MOSAIC_ART_ROUTES||{})[w.id]||w.id;
+ return `/mosaic/art/${slug}/`;
+}
+function artworkUrl(w){return new URL(artworkPath(w),location.origin).href}
+function campaignQuery(url){for(const [key,value] of inboundCampaign)url.searchParams.set(key,value)}
+function updateExplorationUrl(state,mode='push'){
+ const url=new URL('/mosaic/',location.origin);campaignQuery(url);
+ if(state.work){
+  const w=data.artworks.find(artwork=>artwork.id===state.work);
+  if(w)url.pathname=artworkPath(w);
+ }else if(state.book)url.searchParams.set('book',String(state.book));
+ history[`${mode}State`](state,'',url);
+}
+function setMeta(selector,value){const element=document.querySelector(selector);if(element)element.setAttribute('content',value)}
+function setCanonical(value){const link=document.querySelector('link[rel="canonical"]');if(link)link.href=value}
+function artworkDescription(w){
+ const context=w.blurb||w.caption||`${w.title} by ${w.creator}.`;
+ const book=w.work_id?` Explore its place in ${w.work_title}.`:(w.book?` Explore its place in Book ${ROMAN[w.book]} of the Odyssey.`:'');
+ return `${context}${book}`.slice(0,260);
+}
+function updateArtworkMetadata(w){
+ const title=`${w.title} — ${w.creator} · The Greeks in Art`;
+ const description=artworkDescription(w),url=artworkUrl(w);
+ const image=`${location.origin}/mosaic/social/${encodeURIComponent(w.id)}.jpg`;
+ const alt=`${w.title} by ${w.creator}`;
+ document.title=title;setCanonical(url);
+ setMeta('meta[name="description"]',description);
+ setMeta('meta[property="og:title"]',title);setMeta('meta[property="og:description"]',description);
+ setMeta('meta[property="og:type"]','article');setMeta('meta[property="og:url"]',url);
+ setMeta('meta[property="og:image"]',image);setMeta('meta[property="og:image:alt"]',alt);
+ setMeta('meta[name="twitter:title"]',title);setMeta('meta[name="twitter:description"]',description);
+ setMeta('meta[name="twitter:image"]',image);setMeta('meta[name="twitter:image:alt"]',alt);
+}
+function resetMetadata(){
+ document.title=BASE_META.title;setCanonical(BASE_META.url);
+ setMeta('meta[name="description"]',BASE_META.description);
+ setMeta('meta[property="og:title"]',BASE_META.ogTitle);setMeta('meta[property="og:description"]',BASE_META.ogDescription);
+ setMeta('meta[property="og:type"]','website');setMeta('meta[property="og:url"]',BASE_META.url);
+ setMeta('meta[property="og:image"]',BASE_META.image);setMeta('meta[property="og:image:alt"]',BASE_META.imageAlt);
+ setMeta('meta[name="twitter:title"]',BASE_META.ogTitle);setMeta('meta[name="twitter:description"]',BASE_META.ogDescription);
+ setMeta('meta[name="twitter:image"]',BASE_META.image);setMeta('meta[name="twitter:image:alt"]',BASE_META.imageAlt);
+}
+const stage=document.getElementById('stage'),atlas=document.getElementById('atlas');
+const hoverBox=document.getElementById('hover'),groupBox=document.getElementById('grouphover');
+const rail=document.getElementById('rail');
+const navMain=document.getElementById('nav-main'),navPanel=document.getElementById('nav-panel');
+const currentPlace=document.getElementById('current-place');
+const veil=document.getElementById('veil'),modal=document.getElementById('modal');
+const infoPane=document.getElementById('info-pane'),artPane=document.getElementById('art-pane');
+const artSurface=document.getElementById('art-surface'),artCanvas=document.getElementById('art-canvas');
+const artZoomOutput=document.getElementById('art-zoom');
+const shotModal=document.getElementById('shot-modal'),shotImage=document.getElementById('shot-image');
+const shotClose=document.getElementById('shot-close'),shotStage=document.getElementById('shot-stage');
+const shotStoreLinks=[...document.querySelectorAll('#shot-actions a[data-store]')];
+const ROMAN=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI','XXII','XXIII','XXIV'];
+let scale=1,x=0,y=0,gesture=null,moved=false,anim=null;
+const pointers=new Map();
+let detailView=null,detailGesture=null;
+const detailPointers=new Map();
+
+let shotArtwork=null,shotReturnFocus=null;
+const clamp=(value,minimum,maximum)=>Math.min(maximum,Math.max(minimum,value));
+
+/* Viewport helpers: on mobile the layout viewport can be taller than what the
+   browser actually shows, so measure through visualViewport where available. */
+const vv=window.visualViewport;
+/* Ignore visualViewport while the user is pinch-zooming the page itself. */
+const vvUsable=()=>vv&&Math.abs((vv.scale||1)-1)<.01;
+const VW=()=>vvUsable()?vv.width:innerWidth;
+const VH=()=>vvUsable()?vv.height:innerHeight;
+const isPhone=()=>matchMedia('(max-width:600px)').matches;
+/* Desktop keeps its original 58/62px chrome budget so the fit is byte-identical. */
+const topbarEl=document.getElementById('topbar');
+const insets=()=>isPhone()?{top:(topbarEl.offsetHeight||52)+2,bottom:100}:{top:58,bottom:62};
+function syncViewportVar(){
+ document.documentElement.style.setProperty('--vh',VH()+'px');
+}
+const tileImgs=[...atlas.querySelectorAll('img[data-src]')];
+
+/* The overview is first paint. Sparse artwork tiles serve full zoom. */
+let tileRefresh=0;
+const tileLevels=[...new Map(data.tiles.map(t=>[t.level,t.density])).entries()];
+function loadVisibleTiles(){
+ tileRefresh=0;
+ const needed=scale*Math.min(devicePixelRatio||1,2);
+ const overviewDensity=document.getElementById('preview').naturalWidth/data.width;
+ const level=needed<=overviewDensity?0:
+  (tileLevels.find(([,density])=>density>=needed)?.[0]||tileLevels.at(-1)[0]);
+ const margin=512/Math.max(scale,.1);
+ const vx0=(-x)/scale-margin,vy0=(-y)/scale-margin;
+ const vx1=(innerWidth-x)/scale+margin,vy1=(innerHeight-y)/scale+margin;
+ data.tiles.forEach((t,i)=>{
+  const img=tileImgs[i];
+  const visible=t.level===level&&t.x<vx1&&t.x+t.width>vx0&&
+   t.y<vy1&&t.y+t.height>vy0;
+  if(visible){
+   img.style.visibility='visible';
+   if(!img.hasAttribute('src'))img.src=img.dataset.src;
+  }else{
+   img.style.visibility='hidden';
+   if(img.hasAttribute('src'))img.removeAttribute('src');
+  }
+ });
+}
+function apply(){
+ atlas.style.transform=`translate3d(${x}px,${y}px,0) scale(${scale})`;
+ if(!anim&&!tileRefresh)tileRefresh=setTimeout(loadVisibleTiles,80);
+}
+function resetCanvasGesture(){
+ pointers.clear();gesture=null;moved=false;stage.classList.remove('dragging');
+ hoverBox.style.display='none';stage.style.cursor='grab';
+}
+function fit(){cancelAnim();resetCanvasGesture();syncViewportVar();
+ const ins=insets(),vw=VW(),avail=VH()-ins.top-ins.bottom;
+ scale=Math.min(vw/data.width,avail/data.height)*.97;
+ x=(vw-data.width*scale)/2;y=ins.top+(avail-data.height*scale)/2;apply();setActiveBook(null)}
+function zoomAt(next,cx,cy){cancelAnim();resetCanvasGesture();next=Math.max(.03,Math.min(8,next));
+ const ix=(cx-x)/scale,iy=(cy-y)/scale;x=cx-ix*next;y=cy-iy*next;scale=next;apply()}
+function cancelAnim(){if(anim){cancelAnimationFrame(anim);anim=null}}
+function flyTo(tx,ty,ts,done){cancelAnim();resetCanvasGesture();
+ if(tileRefresh){clearTimeout(tileRefresh);tileRefresh=0}
+ const sx=x,sy=y,ss=scale,t0=performance.now(),dur=650;
+ function step(now){const t=Math.min(1,(now-t0)/dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  x=sx+(tx-sx)*e;y=sy+(ty-sy)*e;scale=ss+(ts-ss)*e;apply();
+  if(t<1)anim=requestAnimationFrame(step);else{anim=null;loadVisibleTiles();if(done)done()}}
+ anim=requestAnimationFrame(step)}
+function flyToGroup(g){
+ const phone=isPhone(),pad=phone?14:90,ins=insets();
+ const vw=VW(),avail=VH()-ins.top-ins.bottom-(phone?16:70);
+ const ts=Math.min((vw-2*pad)/g.width,avail/g.height,1.1);
+ const tx=(vw-g.width*ts)/2-g.x*ts;
+ const ty=ins.top+(phone?8:12)+(avail-g.height*ts)/2-g.y*ts;
+ flyTo(tx,ty,ts);
+ groupBox.style.display='block';
+ groupBox.style.left=(g.x-6)+'px';groupBox.style.top=(g.y-6)+'px';
+ groupBox.style.width=(g.width+12)+'px';groupBox.style.height=(g.height+12)+'px';
+ clearTimeout(groupBox._t);groupBox._t=setTimeout(()=>groupBox.style.display='none',2400);
+}
+
+/* ---------- two-level work and book navigation ---------- */
+const categories=['Iliad','Odyssey','Epic','Lyric','Drama','History','Philosophy'];
+const categoryFor=g=>g.book||(!g.book&&!g.work_id)?'Odyssey':g.work_id==='iliad'?'Iliad':g.shelf[0].toUpperCase()+g.shelf.slice(1);
+function groupName(g){
+ if(g.book)return `Homer · Odyssey · Book ${g.roman}`;
+ if(g.work_id==='iliad')return `Homer · Iliad · ${g.family_title}`;
+ if(g.work_id)return g.title;
+ return 'Museum Catalog';
+}
+function closeNav(restore=false){
+ const wasOpen=!navPanel.hidden;navPanel.hidden=true;
+ document.body.classList.remove('nav-open');
+ navMain.querySelectorAll('button').forEach(b=>b.setAttribute('aria-expanded','false'));
+ if(restore&&wasOpen)navMain.querySelector('button.active')?.focus();
+}
+for(const category of categories){
+ const b=document.createElement('button');b.type='button';b.textContent=category;
+ b.setAttribute('aria-controls','nav-panel');b.setAttribute('aria-expanded','false');
+ b.onclick=()=>{
+  if(!navPanel.hidden&&b.classList.contains('active')){closeNav();return}
+  navMain.querySelectorAll('button').forEach(v=>v.classList.toggle('active',v===b));
+  navPanel.replaceChildren();
+  for(const [index,g] of data.groups.entries()){
+   if(categoryFor(g)!==category)continue;
+   const choice=document.createElement('button');choice.type='button';choice.className='bk';
+   choice.textContent=g.book?g.roman:g.work_id==='iliad'?g.family_title.replace('Book ',''):g.work_id?g.title:'Catalog';
+   choice.dataset.group=index;choice.setAttribute('aria-label',groupName(g));
+   choice.title=`${groupName(g)} · ${g.count} pictures`;
+   choice.onclick=()=>{
+    setActiveGroup(index);flyToGroup(g);closeNav();
+    if(g.book){updateExplorationUrl({book:g.book});resetMetadata()}
+    track('select_book',{book:g.book||0,book_roman:g.book?g.roman:'',book_title:g.title,...workContext(g)});
+    b.focus();
+   };
+   navPanel.appendChild(choice);
+  }
+  navPanel.hidden=false;document.body.classList.add('nav-open');b.setAttribute('aria-expanded','true');
+  navPanel.querySelector('button')?.focus();
+ };
+ navMain.appendChild(b);
+}
+navPanel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeNav(true)}});
+document.addEventListener('pointerdown',e=>{if(!rail.contains(e.target)&&!navPanel.contains(e.target))closeNav()});
+function setActiveGroup(index){
+ const g=data.groups[index];if(!g)return;
+ currentPlace.textContent=groupName(g);currentPlace.title=groupName(g);
+ const category=categoryFor(g);
+ navMain.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.textContent===category));
+ navPanel.querySelectorAll('.bk').forEach(b=>b.classList.toggle('active',Number(b.dataset.group)===index));
+}
+function setActiveBook(book){
+ const index=data.groups.findIndex(g=>g.book===book&&book!==null&&!g.work_id);
+ if(index>=0)setActiveGroup(index);
+ else{currentPlace.textContent='The timeline';currentPlace.title='The timeline';
+  navMain.querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
+}
+
+/* ---------- pan/zoom ---------- */
+stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(scale*Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+stage.addEventListener('pointerdown',e=>{
+ stage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});startGesture();stage.classList.add('dragging')});
+function startGesture(){
+ const pts=[...pointers.values()];moved=false;cancelAnim();
+ if(pts.length===1)gesture={type:'pan',px:pts[0].x,py:pts[0].y,x,y};
+ else if(pts.length>=2){const[a,b]=pts;gesture={type:'pinch',distance:Math.hypot(b.x-a.x,b.y-a.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,scale,x,y}}}
+stage.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse'&&e.buttons===0&&pointers.has(e.pointerId))endPointer(e);
+ if(pointers.has(e.pointerId)&&gesture){
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const pts=[...pointers.values()];
+  if(gesture.type==='pan'&&pts.length===1){
+   const dx=pts[0].x-gesture.px,dy=pts[0].y-gesture.py;
+   moved=moved||Math.hypot(dx,dy)>5;x=gesture.x+dx;y=gesture.y+dy;apply();
+  }else if(gesture.type==='pinch'&&pts.length>=2){
+   const[a,b]=pts,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
+   const next=Math.max(.03,Math.min(8,gesture.scale*Math.hypot(b.x-a.x,b.y-a.y)/gesture.distance));
+   const ix=(gesture.cx-gesture.x)/gesture.scale,iy=(gesture.cy-gesture.y)/gesture.scale;
+   x=cx-ix*next;y=cy-iy*next;scale=next;moved=true;apply();
+  }
+ }
+ updateHover(e);
+});
+function endPointer(e){pointers.delete(e.pointerId);if(pointers.size)startGesture();else{gesture=null;stage.classList.remove('dragging')}}
+stage.addEventListener('pointerup',endPointer);stage.addEventListener('pointercancel',endPointer);
+stage.addEventListener('lostpointercapture',endPointer);
+
+function atlasPoint(e){return{ax:(e.clientX-x)/scale,ay:(e.clientY-y)/scale}}
+function workAt(ax,ay){return data.artworks.find(v=>ax>=v.x&&ax<v.x+v.width&&ay>=v.y&&ay<v.y+v.height)}
+function updateHover(e){
+ if(modal.classList.contains('open')){hoverBox.style.display='none';return}
+ const{ax,ay}=atlasPoint(e);const w=workAt(ax,ay);
+ if(w){const g=data.groups.find(g=>w.book?g.book===w.book&&!g.work_id:g.work_id===w.work_id&&(w.work_id!=='iliad'||g.family_id===w.family_id));
+  stage.title=g?groupName(g):'';
+  hoverBox.style.display='block';hoverBox.style.left=w.x+'px';hoverBox.style.top=w.y+'px';
+  hoverBox.style.width=w.width+'px';hoverBox.style.height=w.height+'px';stage.style.cursor='pointer'}
+ else{hoverBox.style.display='none';stage.title='';stage.style.cursor=gesture?'grabbing':'grab'}}
+stage.addEventListener('click',e=>{
+ if(moved)return;
+ const{ax,ay}=atlasPoint(e);const w=workAt(ax,ay);
+ if(w)openModal(w);
+});
+
+/* ---------- modal ---------- */
+let currentIndex=-1;
+function applyDetail(){
+ if(!detailView)return;
+ artSurface.style.transform=`translate(${detailView.x}px,${detailView.y}px) scale(${detailView.scale})`;
+ const current=formatDetailScale(detailView.scale);
+ artZoomOutput.value=`${current}× / ${formatDetailScale(detailView.detailScale)}× detail`;
+ const pastDetail=detailView.scale>detailView.detailScale+.05;
+ artZoomOutput.classList.toggle('past-detail',pastDetail);
+ artZoomOutput.title=`Source detail holds to about ${formatDetailScale(detailView.detailScale)}×; higher zoom enlarges pixels.`;
+}
+function formatDetailScale(value){
+ const rounded=Math.round(value);
+ return Math.abs(value-rounded)<.01?String(rounded):value.toFixed(1);
+}
+function usefulDetailScale(w,width,height){
+ const source=(globalThis.MOSAIC_ART_RESOLUTIONS||{})[w.id]||[w.width,w.height];
+ const deliveredPixels=Math.min(1400,Math.max(source[0],source[1]));
+ const raw=deliveredPixels/Math.max(width,height);
+ return Math.max(1,Math.floor(Math.min(8,raw)*10)/10);
+}
+function constrainDetail(){
+ if(!detailView)return;
+ const width=artPane.clientWidth,height=artPane.clientHeight;
+ const scaledWidth=detailView.width*detailView.scale,scaledHeight=detailView.height*detailView.scale;
+ detailView.x=scaledWidth<=width?(width-scaledWidth)/2:clamp(detailView.x,width-scaledWidth,0);
+ detailView.y=scaledHeight<=height?(height-scaledHeight)/2:clamp(detailView.y,height-scaledHeight,0);
+}
+function fitDetail(w){
+ const style=getComputedStyle(artPane);
+ const horizontal=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
+ const vertical=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
+ const availableWidth=Math.max(1,artPane.clientWidth-horizontal);
+ const availableHeight=Math.max(1,artPane.clientHeight-vertical);
+ const source=w.licensed_documentation?[w.asset_width,w.asset_height]:[w.width,w.height];
+ const baseScale=Math.min(1,availableWidth/source[0],availableHeight/source[1]);
+ const width=source[0]*baseScale,height=source[1]*baseScale;
+ detailView={artwork:w,width,height,scale:1,detailScale:usefulDetailScale(w,width,height),x:(artPane.clientWidth-width)/2,
+  y:(artPane.clientHeight-height)/2};
+ detailGesture=null;detailPointers.clear();artPane.classList.remove('dragging');
+ artSurface.style.width=`${width}px`;artSurface.style.height=`${height}px`;applyDetail();
+}
+
+function setDetailZoom(next,px,py,method){
+ if(!detailView)return;
+ next=clamp(next,1,8);
+ const ix=(px-detailView.x)/detailView.scale,iy=(py-detailView.y)/detailView.scale;
+ detailView.x=px-ix*next;detailView.y=py-iy*next;detailView.scale=next;
+ constrainDetail();applyDetail();
+}
+function zoomDetailAt(next,cx,cy,method){
+ const bounds=artPane.getBoundingClientRect();
+ setDetailZoom(next,cx-bounds.left,cy-bounds.top,method);
+}
+function detailPoint(event){
+ const bounds=artPane.getBoundingClientRect();
+ return{x:event.clientX-bounds.left,y:event.clientY-bounds.top};
+}
+function startDetailGesture(){
+ if(!detailView)return;
+ const pts=[...detailPointers.values()];
+ if(pts.length===1){
+  detailGesture={type:'pan',px:pts[0].x,py:pts[0].y,x:detailView.x,y:detailView.y};
+ }else if(pts.length>=2){
+  const[a,b]=pts;
+  detailGesture={type:'pinch',distance:Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)),
+   cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,scale:detailView.scale,x:detailView.x,y:detailView.y};
+ }
+}
+artPane.addEventListener('wheel',event=>{
+ if(!detailView)return;
+ event.preventDefault();
+ const bounds=artPane.getBoundingClientRect();
+ const unit=event.deltaMode===1?16:event.deltaMode===2?bounds.height:1;
+ const delta=clamp(event.deltaY*unit,-240,240);
+ zoomDetailAt(detailView.scale*Math.exp(-delta*.0015),event.clientX,event.clientY,'wheel');
+},{passive:false});
+artPane.addEventListener('pointerdown',event=>{
+ if(!detailView||event.target.closest('button,a')||(event.pointerType==='mouse'&&event.button!==0))return;
+ event.preventDefault();
+ try{artPane.setPointerCapture(event.pointerId)}catch{}
+ detailPointers.set(event.pointerId,detailPoint(event));startDetailGesture();
+ artPane.classList.add('dragging');artPane.focus({preventScroll:true});
+});
+artPane.addEventListener('pointermove',event=>{
+ if(!detailPointers.has(event.pointerId)||!detailGesture||!detailView)return;
+ detailPointers.set(event.pointerId,detailPoint(event));
+ const pts=[...detailPointers.values()];
+ if(detailGesture.type==='pan'&&pts.length===1){
+  const dx=pts[0].x-detailGesture.px,dy=pts[0].y-detailGesture.py;
+  detailView.x=detailGesture.x+dx;detailView.y=detailGesture.y+dy;
+  constrainDetail();applyDetail();
+ }else if(detailGesture.type==='pinch'&&pts.length>=2){
+  const[a,b]=pts,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
+  const next=clamp(detailGesture.scale*Math.hypot(b.x-a.x,b.y-a.y)/detailGesture.distance,1,8);
+  const ix=(detailGesture.cx-detailGesture.x)/detailGesture.scale;
+  const iy=(detailGesture.cy-detailGesture.y)/detailGesture.scale;
+  detailView.x=cx-ix*next;detailView.y=cy-iy*next;detailView.scale=next;
+  constrainDetail();applyDetail();
+ }
+});
+function endDetailPointer(event){
+ detailPointers.delete(event.pointerId);
+ if(detailPointers.size)startDetailGesture();
+ else{detailGesture=null;artPane.classList.remove('dragging')}
+}
+artPane.addEventListener('pointerup',endDetailPointer);
+artPane.addEventListener('pointercancel',endDetailPointer);
+artPane.addEventListener('dblclick',event=>{
+ if(!detailView)return;
+ const next=detailView.scale>1.01?1:2;
+ zoomDetailAt(next,event.clientX,event.clientY,'double_click');
+});
+artPane.addEventListener('keydown',event=>{
+ if(!detailView)return;
+ const bounds=artPane.getBoundingClientRect(),centerX=bounds.left+bounds.width/2;
+ const centerY=bounds.top+bounds.height/2,step=48;
+ if(['+','=','-','_','0','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){
+  event.preventDefault();event.stopPropagation();
+ }
+ if(event.key==='+'||event.key==='=')zoomDetailAt(detailView.scale*1.35,centerX,centerY,'keyboard');
+ else if(event.key==='-'||event.key==='_')zoomDetailAt(detailView.scale/1.35,centerX,centerY,'keyboard');
+ else if(event.key==='0')fitDetail(detailView.artwork);
+ else if(event.key.startsWith('Arrow')&&detailView.scale>1.01){
+  if(event.key==='ArrowLeft')detailView.x+=step;
+  if(event.key==='ArrowRight')detailView.x-=step;
+  if(event.key==='ArrowUp')detailView.y+=step;
+  if(event.key==='ArrowDown')detailView.y-=step;
+ }
+});
+function drawArtToCanvas(w){
+ const img=new Image();
+ img.onload=()=>{
+  if(currentIndex!==data.artworks.indexOf(w))return;
+  artCanvas.width=img.naturalWidth;artCanvas.height=img.naturalHeight;
+  const ctx=artCanvas.getContext('2d');ctx.imageSmoothingQuality='high';
+  ctx.drawImage(img,0,0);
+ };
+ img.src=`assets/art/${w.id}.webp`;
+}
+function licensedDocumentation(w){
+ const d=w.licensed_documentation;
+ if(!d)return '';
+ return `<section class="licensed-documentation" aria-label="Photograph documentation">${['designation','title','date','medium','dimensions','collection_credit','photo_credit'].map(key=>`<p>${esc(d[key])}</p>`).join('')}</section>`;
+}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function shareStatus(trigger,message){
+ const status=trigger.closest('.share-actions')?.querySelector('.share-status');
+ if(!status)return;status.textContent=message;
+ clearTimeout(status._timer);status._timer=setTimeout(()=>status.textContent='',2200);
+}
+async function copyArtworkLink(w,trigger,method='copy_link'){
+ const url=artworkUrl(w);
+ try{
+  if(navigator.clipboard&&globalThis.isSecureContext)await navigator.clipboard.writeText(url);
+  else{
+   const field=document.createElement('textarea');field.value=url;field.setAttribute('readonly','');
+   field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();
+   document.execCommand('copy');field.remove();
+  }
+  shareStatus(trigger,'Link copied');
+ }catch(_error){shareStatus(trigger,'Copy failed — use the address bar')}
+}
+async function shareArtwork(w,trigger){
+ const shareData={title:`${w.title} · The Greeks in Art`,text:artworkDescription(w),url:artworkUrl(w)};
+ if(!navigator.share){await copyArtworkLink(w,trigger,'share_fallback');return}
+ try{
+  await navigator.share(shareData);
+ }catch(error){if(error&&error.name!=='AbortError')await copyArtworkLink(w,trigger,'share_fallback')}
+}
+function promotionCopy(w,anchor){
+ const freeBook=FREE_EDITION_LIVE&&FREE_BOOKS.has(w.book);
+ const action=w.work_id?`Read ${w.work_title} in Skald`:freeBook?`Read Book ${ROMAN[w.book]} free in Skald`
+  :(anchor&&anchor.ref?'Continue from this passage':(w.book?`Read Book ${ROMAN[w.book]} in Skald`:'Explore in Skald'));
+ return{
+  action,
+  comparison:w.work_id?'Read the Greek alongside a classic translation':anchor&&anchor.ref?'Compare this passage across eleven translations':'Compare the Odyssey across eleven translations',
+  availability:w.work_id?'Free download · first Library entry included':FREE_EDITION_LIVE?'Free download · Books I, II and IX included':'One-time purchase · All 24 books included'
+ };
+}
+function positionScreenshotControls(){
+ if(!shotModal.classList.contains('open')||!shotImage.complete)return;
+ const imageBounds=shotImage.getBoundingClientRect(),stageBounds=shotStage.getBoundingClientRect();
+ const inset=isPhone()?10:12;
+ shotStage.style.setProperty('--shot-top',`${Math.max(inset,imageBounds.top-stageBounds.top+inset)}px`);
+ shotStage.style.setProperty('--shot-left',`${Math.max(inset,imageBounds.left-stageBounds.left+inset)}px`);
+ shotStage.style.setProperty('--shot-right',`${Math.max(inset,stageBounds.right-imageBounds.right+inset)}px`);
+}
+function openScreenshotModal(trigger,w,shot,bookLabel){
+ const links=storeLinks(w);
+ shotArtwork=w;shotReturnFocus=trigger;
+ shotImage.src=shot;shotImage.alt=`Skald reader at ${bookLabel}`;
+ shotStoreLinks.forEach(link=>{link.href=link.dataset.store==='app_store'?links.apple:links.play});
+ modal.setAttribute('aria-hidden','true');
+ shotModal.setAttribute('aria-hidden','false');shotModal.classList.add('open');
+ requestAnimationFrame(()=>{positionScreenshotControls();shotClose.focus({preventScroll:true})});
+}
+function closeScreenshotModal(restoreFocus=true){
+ if(!shotModal.classList.contains('open'))return;
+ const returnFocus=shotReturnFocus;
+ shotModal.classList.remove('open');shotModal.setAttribute('aria-hidden','true');
+ modal.removeAttribute('aria-hidden');shotImage.removeAttribute('src');shotImage.alt='';
+ shotArtwork=null;shotReturnFocus=null;
+ if(restoreFocus&&returnFocus&&returnFocus.isConnected)returnFocus.focus({preventScroll:true});
+}
+shotClose.onclick=()=>closeScreenshotModal();
+shotImage.addEventListener('load',()=>requestAnimationFrame(positionScreenshotControls));
+shotModal.addEventListener('click',event=>{
+ if(event.target===shotModal||event.target===shotStage)closeScreenshotModal();
+});
+shotStoreLinks.forEach(link=>link.addEventListener('click',()=>{
+ if(shotArtwork)trackStoreClick(link.dataset.store,shotArtwork,'reader_screenshot');
+}));
+function openModal(w,{historyMode='push'}={}){
+ currentIndex=data.artworks.indexOf(w);
+ artPane.classList.toggle('licensed',!!w.licensed_documentation);
+ if(historyMode==='push')updateExplorationUrl({work:w.id});
+ else if(historyMode)updateExplorationUrl({work:w.id},historyMode);
+ updateArtworkMetadata(w);
+ const links=storeLinks(w);
+ trackArtworkView(w);
+ artCanvas.getContext('2d').clearRect(0,0,artCanvas.width,artCanvas.height);
+ drawArtToCanvas(w);
+ const group=data.groups.find(g=>w.work_id?g.work_id===w.work_id&&(!g.family_id||g.family_id===w.family_id):g.book===w.book&&!g.work_id);
+ const phase=group&&group.phase?({1:'The Telemachy',2:'The Wanderings',3:'The Homecoming'})[group.phase]:'';
+ const anchor=passages.anchors&&passages.anchors[w.id];
+ const bookInfo=w.book&&passages.books?passages.books[String(w.book)]:null;
+ const passage=anchor&&anchor.text?anchor:(bookInfo&&bookInfo.excerpt?{text:bookInfo.excerpt.text,source:bookInfo.excerpt.source,ref:bookInfo.excerpt.lines}:null);
+ const promotion=promotionCopy(w,passage);
+ let shot=null,shotShowsThisArt=false;
+ if(!w.work_id&&ART_SCREENS.has(w.id)){shot=`screens/art/${w.id}.webp`;shotShowsThisArt=true}
+ else if(!w.work_id&&w.book&&SCREENS.includes(w.book)){
+  shot=`screens/book${String(w.book).padStart(2,'0')}.webp`;
+  shotShowsThisArt=BOOK_SHOT_ART[w.book]===w.id;
+ }
+ const status=w.on_view?`<span class="onview">ON VIEW · ${esc(w.gallery||'')} · as of ${esc(w.as_of)}</span>`:'';
+ const story=w.caption||w.blurb||'';
+ const bookLabel=w.work_id?`${w.work_author} · ${w.work_title}, ${w.family_title}, ${w.citation_unit==='line'?'line':w.work_id==='herodotus'||w.work_id==='thucydides'?'chapter':'section'} ${w.line_anchor}`:(w.book?`Book ${ROMAN[w.book]}${group?' · '+esc(group.title):''}`:'From the museum catalog');
+ const readLine=anchor&&anchor.ref?esc(anchor.ref):(w.book?`Book ${ROMAN[w.book]}`:'');
+ infoPane.innerHTML=`
+  <p class="overline">${esc(w.work_id?w.shelf.toUpperCase()+' · ':phase?phase+' · ':'')}${esc(bookLabel)}</p>
+  <h2>${esc(w.title)}</h2>
+  <p class="maker">${esc(w.creator)}${w.date?' · '+esc(w.date):''}${w.medium?' · '+esc(w.medium):''}</p>
+  <p class="museum">${esc(w.work_id?w.credit||w.source_provider:w.museum||w.source_provider)}${w.city?' · '+esc(w.city):''}</p>
+  ${licensedDocumentation(w)}
+  ${story?`<p class="blurb">${esc(story)}</p>`:''}
+  ${status}
+  <div class="share-actions" aria-label="Share this artwork">
+   <button type="button" data-share>Share this artwork</button>
+   <button type="button" data-copy>Copy link</button>
+   <span class="share-status" aria-live="polite"></span>
+  </div>
+  <div class="skald-cta ${shot?'':'no-shot'}">
+   <div class="cta-top">
+    <div class="in-app-row">
+     <p class="in-app">In the app</p>
+     <p class="in-app-note">${esc(promotion.comparison)}.</p>
+    </div>
+    <div class="badges">
+     <a class="badge" data-store="app_store" href="${esc(links.apple)}" target="_blank" rel="noreferrer"><svg viewBox="0 0 384 512" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.7-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><b>${esc(promotion.action)}</b> · App Store</a>
+     <a class="badge" data-store="google_play" href="${esc(links.play)}" target="_blank" rel="noreferrer"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></svg><b>${esc(promotion.action)}</b> · Google Play</a>
+    </div>
+    <p class="cta-availability">${esc(promotion.availability)}</p>
+   </div>
+   <div class="cta-body">
+    ${shot?`<button type="button" class="phone screenshot-open" data-reader-shot aria-label="Open reader screenshot"><img src="${shot}" alt=""
+      onerror="this.closest('.skald-cta').classList.add('no-shot')"></button>`:''}
+    <div class="cta-copy">
+     <h3>${shotShowsThisArt
+       ?(MUSEUM_SHOTS.has(w.id)
+         ?'This artwork lives in Skald’s museum gallery — shown here in the app'
+         :`This artwork sits at ${readLine||'its line'} in Skald — shown here in the reader`)
+       :(w.work_id?`Read ${esc(w.work_title)} in Skald`:(w.book?`Read Book ${ROMAN[w.book]} in Skald`:'Explore the Odyssey in Skald'))}</h3>
+     <p class="cta-footnote">${w.work_id?'Read the Greek and the translation alongside this picture in Skald.':MUSEUM_SHOTS.has(w.id)
+       ?'Skald’s museum gallery tracks where each artifact hangs today — and the reader anchors every placed artwork to its exact lines of the poem.'
+       :'Skald anchors every artwork to its exact lines of the poem — read the Greek and a classic translation, with the art appearing right where it happens.'}</p>
+    </div>
+   </div>
+  </div>
+  ${passage?`<div class="passage ${shot?'has-poetry-shot':''}"><div class="passage-copy"><div class="lines">${esc(passage.text)}</div><div class="ref">${esc(passage.ref||'')}${passage.source?' · '+esc(passage.source):''}</div></div>
+   ${shot?`<button type="button" class="poetry-shot screenshot-open" data-reader-shot aria-label="Open reader screenshot"><img src="${shot}" alt=""
+    onerror="this.closest('.passage').classList.remove('has-poetry-shot');this.closest('.poetry-shot').remove()"></button>`:''}</div>`:''}
+  <p class="links">
+   ${w.museum_url?`<a href="${esc(w.museum_url)}" target="_blank" rel="noreferrer">Museum record ↗</a>&nbsp;&nbsp;`:''}
+   ${w.file_page_url&&w.file_page_url!==w.museum_url?`<a href="${esc(w.file_page_url)}" target="_blank" rel="noreferrer">${w.work_id?'Source record':'Image source'} ↗</a>&nbsp;&nbsp;`:''}
+   <span style="color:var(--muted)">${esc(w.license_short||w.license)}</span>
+  </p>`;
+ veil.classList.add('open');modal.classList.add('open');hoverBox.style.display='none';fitDetail(w);
+ infoPane.scrollTop=0;
+ infoPane.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+  const store=a.dataset.store;
+  if(store)trackStoreClick(store,w);
+  else track('click_source_record',{artwork_id:w.id,museum:museumName(w),url:a.href,...workContext(w)});
+ }));
+ infoPane.querySelectorAll('[data-reader-shot]').forEach(trigger=>
+  trigger.addEventListener('click',()=>openScreenshotModal(trigger,w,shot,bookLabel)));
+ const shareButton=infoPane.querySelector('[data-share]'),copyButton=infoPane.querySelector('[data-copy]');
+ if(shareButton)shareButton.addEventListener('click',()=>shareArtwork(w,shareButton));
+ if(copyButton)copyButton.addEventListener('click',()=>copyArtworkLink(w,copyButton));
+ if(group){const groupIndex=data.groups.indexOf(group);if(groupIndex>=0)setActiveGroup(groupIndex)}
+}
+function closeModal({historyMode='push'}={}){
+ const w=currentIndex>=0?data.artworks[currentIndex]:null;
+ if(shotModal.classList.contains('open'))closeScreenshotModal(false);
+ veil.classList.remove('open');modal.classList.remove('open');currentIndex=-1;
+ detailPointers.clear();detailGesture=null;detailView=null;artPane.classList.remove('dragging');
+ artSurface.style.transform='';artZoomOutput.value='1× / … detail';
+ artZoomOutput.classList.remove('past-detail');artZoomOutput.removeAttribute('title');
+ resetMetadata();
+ if(historyMode)updateExplorationUrl(w&&w.book&&!w.work_id?{book:w.book}:{},historyMode);
+}
+document.getElementById('close').onclick=closeModal;
+veil.onclick=closeModal;
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  if(shotModal.classList.contains('open'))closeScreenshotModal();
+  else closeModal();
+  return;
+ }
+ if(shotModal.classList.contains('open'))return;
+ if(currentIndex>=0&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+  const next=currentIndex+(e.key==='ArrowRight'?1:-1);
+  if(next>=0&&next<data.artworks.length)openModal(data.artworks[next]);
+  e.preventDefault();
+ }
+});
+
+const fsButton=document.getElementById('fullscreen');
+const fsElement=()=>document.fullscreenElement??document.webkitFullscreenElement??null;
+const fsSupported=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
+if(!fsSupported)fsButton.style.display='none';
+fsButton.onclick=()=>{
+ const root=document.documentElement;
+ if(fsElement())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+ else (root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+};
+const fsLabel=fsButton.querySelector('.fs-label');
+for(const ev of['fullscreenchange','webkitfullscreenchange'])
+ document.addEventListener(ev,()=>{
+  fsLabel.textContent=fsElement()?' Exit full screen':' Full screen';
+  fsButton.setAttribute('aria-pressed',fsElement()?'true':'false');
+  setTimeout(fit,60);
+ });
+document.getElementById('plus').onclick=()=>zoomAt(scale*1.4,VW()/2,VH()/2);
+document.getElementById('minus').onclick=()=>zoomAt(scale/1.4,VW()/2,VH()/2);
+document.getElementById('fit').onclick=fit;
+/* Re-fit only on a real viewport change: mobile browser chrome and the
+   soft keyboard fire resize constantly and must not reset the user's view. */
+let lastVW=0,lastVH=0,refitTimer=null;
+function onViewportChange(){
+ syncViewportVar();
+ const w=Math.round(VW()),h=Math.round(VH());
+ if(Math.abs(w-lastVW)<2&&Math.abs(h-lastVH)<2)return;
+ lastVW=w;lastVH=h;
+ clearTimeout(refitTimer);refitTimer=setTimeout(()=>{
+  lastVW=Math.round(VW());lastVH=Math.round(VH());
+  if(currentIndex>=0&&detailView)fitDetail(detailView.artwork);else fit();
+  if(shotModal.classList.contains('open'))requestAnimationFrame(positionScreenshotControls);
+ },120);
+}
+addEventListener('resize',onViewportChange);
+addEventListener('orientationchange',()=>setTimeout(onViewportChange,250));
+if(vv){vv.addEventListener('resize',onViewportChange);vv.addEventListener('scroll',syncViewportVar)}
+syncViewportVar();
+fit();
+lastVW=Math.round(VW());lastVH=Math.round(VH());
+function workFromUrl(){
+ const params=new URLSearchParams(location.search),queryId=params.get('work');
+ if(queryId)return data.artworks.find(w=>w.id===queryId)||null;
+ const match=location.pathname.match(/^\/mosaic\/art\/([^/]+)\/?$/);
+ if(!match)return null;
+ const slug=decodeURIComponent(match[1]),routes=globalThis.MOSAIC_ART_ROUTES||{};
+ const id=Object.keys(routes).find(key=>routes[key]===slug);
+ return data.artworks.find(w=>w.id===id)||null;
+}
+function restoreExplorationFromUrl({initial=false}={}){
+ const params=new URLSearchParams(location.search),w=workFromUrl();
+ if(w){
+  const show=()=>openModal(w,{historyMode:initial?'replace':null});
+  if(initial)setTimeout(show,500);else show();
+  return;
+ }
+ if(modal.classList.contains('open'))closeModal({historyMode:null});else resetMetadata();
+ const g=data.groups.find(group=>group.book===+params.get('book')&&!group.work_id);
+ if(g){
+  const show=()=>{setActiveBook(g.book);flyToGroup(g)};
+  if(initial)setTimeout(show,400);else show();
+ }else{fit();setActiveBook(null)}
+}
+addEventListener('popstate',restoreExplorationFromUrl);
+restoreExplorationFromUrl({initial:true});
+</script>
+</body></html>
