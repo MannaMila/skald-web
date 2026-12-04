@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
-import {extname, join} from 'node:path';
+import {join} from 'node:path';
 import test from 'node:test';
 
 const root = new URL('./', import.meta.url);
+// docs/ holds hash-bound review snapshots of earlier pages: records, not live copy.
 const forbidden = /\b(?:retold|retell(?:ing|ings|s)?|re[- ]telling|plain[-\s]+language(?:[-\s]+version)?|telling depths?|source-grounded telling|beside a telling|English telling|1-, 5-, and 20-minute)\b/i;
 // Historical editions and artwork provenance describe other authors' works,
 // rather than the app's short readings. Keep these exact, bounded contexts.
@@ -31,7 +32,7 @@ async function* sources(directory = '') {
     if (entry.isDirectory()) yield* sources(name + '/');
     else if (/\.(?:html|in|js|json|xml|txt|css|mjs|py)$/.test(entry.name)
       && !/\.test\.mjs$|(?:^|\/)test_[^/]+\.py$/.test(name)
-      && (!name.startsWith('docs/') || extname(name) === '.html')) yield name;
+      && !name.startsWith('docs/')) yield name;
   }
 }
 
