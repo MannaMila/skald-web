@@ -21,11 +21,11 @@ test("timeline map has all groups in chronological reading order, unique picture
   assert.equal(map.groups.filter((g) => g.work_id === "iliad").length, 24);
   assert.equal(map.groups.filter((g) => g.work_id && g.work_id !== "iliad").length, 15);
   assert.equal(map.groups.filter((g) => !g.book && !g.work_id).length, 1);
-  assert.equal(map.artworks.length, 550);
-  assert.equal(new Set(map.artworks.map((a) => a.id)).size, 550);
+  assert.equal(map.artworks.length, 595);
+  assert.equal(new Set(map.artworks.map((a) => a.id)).size, 595);
   assert.deepEqual(new Set(map.tiles.map((t) => t.level)), new Set([1, 2, 3]));
-  assert.ok(map.tiles.filter((t) => t.level < 3).every((t) => t.width * (t.level === 1 ? 2 / 3 : 1) <= 516.01));
-  assert.equal(map.tiles.filter((t) => t.level === 3).length, 550);
+  assert.ok(map.tiles.filter((t) => t.level < 3).every((t) => t.width * t.density <= 516.01));
+  assert.equal(map.tiles.filter((t) => t.level === 3).length, 595);
   assert.ok(map.artworks.every((a) => Math.max(a.width, a.height) * 8 >= 700));
   await Promise.all(map.artworks.map((a) => access(new URL(`./assets/art/${a.id}.webp`, import.meta.url))));
   await Promise.all(map.tiles.map((t) => access(new URL(`./${t.path}`, import.meta.url))));
@@ -659,17 +659,17 @@ test("Greek library keeps Iliad and Odyssey book navigation and artwork routes",
   const iliadGroups = data.groups.filter((group) => group.work_id === "iliad");
   const otherGroups = data.groups.filter((group) => group.work_id && group.work_id !== "iliad");
 
-  assert.equal(data.artworks.length, 550);
-  assert.equal(odyssey.length, 252);
-  assert.equal(library.length, 298);
+  assert.equal(data.artworks.length, 595);
+  assert.equal(odyssey.length, 266);
+  assert.equal(library.length, 329);
   assert.equal(data.groups.filter((group) => group.book).length, 24);
   assert.equal(iliadGroups.length, 24);
   assert.equal(otherGroups.length, 15);
   assert.deepEqual(iliadGroups.map((group) => group.family_title),
     ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV"].map((n) => `Book ${n}`));
   assert.deepEqual([...new Set(otherGroups.map((group) => group.phase))].sort(), [4, 5, 6, 7, 8]);
-  assert.equal(new Set(data.artworks.map((artwork) => artwork.id)).size, 550);
-  assert.equal(Object.keys(routes).length, 550);
+  assert.equal(new Set(data.artworks.map((artwork) => artwork.id)).size, 595);
+  assert.equal(Object.keys(routes).length, 595);
   assert.equal(library.filter((artwork) => !passages.anchors[artwork.id]?.text).length, 2);
   assert.match(html, /lib-\$\{w\.work_id\}-\$\{w\.id\}/);
   assert.match(html, /if\(!w\.work_id&&ART_SCREENS\.has\(w\.id\)\)/);
