@@ -2336,3 +2336,41 @@ h3 {
     grid-template-columns: 1fr;
   }
 }
+
+/* Ancient scholia section (2026-12-15, v0.8.4): mirrors .proof-library with a three-column marginal-signs ledger. */
+.proof-scholia {
+  grid-template-columns: minmax(350px, 1.1fr) minmax(0, 0.9fr);
+  align-items: start;
+}
+
+.proof-scholia .library-shot {
+  width: min(100%, 372px);
+  justify-self: center;
+  transform: rotate(1.1deg);
+}
+
+.proof-scholia .library-shot:hover {
+  transform: rotate(0.1deg) translateY(-5px);
+}
+
+.shelf-list.scholia-signs {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 1080px) {
+  .proof-scholia {
+    grid-template-columns: 1fr;
+  }
+
+  .shelf-list.scholia-signs {
+    grid-template-columns: 1fr;
+  }
+}
+
+.site-nav {
+  gap: clamp(12px, 1.65vw, 24px);
+}
+
+.site-nav a {
+  white-space: nowrap;
+}
