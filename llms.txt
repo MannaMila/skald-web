@@ -1,0 +1,22 @@
+# Skald: the Greeks
+
+> Read seventeen Greek works in the original Greek beside 63 translations in 11 languages, 36,099 ancient manuscript notes in Greek and English, 17,828 modern reading notes, and 614 museum artworks.
+
+## Key pages
+
+- [Skald: the Greeks — Two thousand years of margins, on one quiet page](https://skald.mannamila.com/): Read seventeen Greek works in the original Greek beside 63 translations in 11 languages, 36,099 ancient manuscript notes in Greek and English, 17,828 modern reading notes, and 614 museum artworks.
+- [Skald · Odyssey Translation Atlas](https://skald.mannamila.com/translations/): Every translation of Homer's Odyssey — 2,300 years of them, across 40+ languages — on one scrollable timeline: who made them, who influenced whom, and where to read them free.
+- [Which Odyssey translation should I read? · Skald](https://skald.mannamila.com/translations/guide/): A practical guide to choosing an Odyssey translation — Wilson, Fagles, Fitzgerald, Lattimore, and the great free public-domain versions — with the famous first lines side by side so you can hear the difference.
+- [Deep analysis of 24 Odyssey translations · Skald](https://skald.mannamila.com/translations/analysis/): Surface-form corpus statistics, recurring formulas, and line-aligned rendering variation for the 24 historical Odyssey translations in Skald.
+- [The Translators · Skald](https://skald.mannamila.com/translators/): Portrait gallery of the twenty-four Odyssey translators in Skald — lives, paths to Homer, and how each translation came to be, with public-domain portraits.
+- [Skald · The Greeks in Art](https://skald.mannamila.com/mosaic/): The Greeks in Art · every picture in its place in the text. Explore 550 pictures across the Odyssey and the Greek library.
+- [Updates — Skald: the Greeks](https://skald.mannamila.com/updates/): The Skald: the Greeks updates journal — release notes, new translations, and new museum art, from launch onward.
+- [Skald: the Greeks Support | MannaMila LLC](https://skald.mannamila.com/support/): Support for Skald: the Greeks, a reader for the Odyssey and the Greek library by MannaMila LLC
+- [Skald: the Greeks — Privacy Policy | MannaMila LLC](https://skald.mannamila.com/privacy/): Privacy policy for Skald: the Greeks, an Odyssey reader app by MannaMila LLC
+
+## Questions and answers
+
+- Does Skald work offline? The entire bundled library, translations, ancient and modern notes, dictionaries, maps and artworks fit under 200 MB and work offline. External museum catalog pages, journal full-text links and sharing services need a connection.
+- Is this a subscription? No. Books I, II and IX of the Odyssey and the first section of every library work are free. A one-time purchase opens the rest; the store shows your local price. A student or teacher price is available on your own attestation. People who bought Skald before it became free keep their full access across the entire Greek library.
+- Where is Skald available? Skald is available on Android, iPhone, and iPad in the United States, Canada, Australia, New Zealand, and the 27 member states of the European Union.
+- Who publishes Skald? MannaMila LLC publishes Skald independently. It is not affiliated with a film studio, publisher, museum, or modern translator.
