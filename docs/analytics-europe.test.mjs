@@ -15,7 +15,11 @@ const PAGES = [
   "translations/guide/index.html",
   "mosaic/index.html",
   "translators/index.html",
+  // Owner decision 2026-12-18: the home page, /get/ and the updates journal are measured
+  // too, under the same rule, through this one shared file.
+  "site-analytics.js",
 ];
+const SITE_ANALYTICS_PAGES = ["index.html", "get/index.html", "updates/index.html"];
 const GENERATORS = ["docs/build-translators-page.mjs"];
 
 function bootstrapOf(file) {
@@ -180,4 +184,76 @@ test("the consent banner is gone and Google's tag appears on no other page", () 
       );
     }
   }
+});
+
+test("site-analytics.js is loaded by the home page, /get/ and the journal, and by nothing else", () => {
+  const walk = (dir) =>
+    readdirSync(dir).flatMap((name) => {
+      if (name === ".git" || name === "node_modules") return [];
+      const full = join(dir, name);
+      return statSync(full).isDirectory() ? walk(full) : [relative(root, full)];
+    });
+  const pages = walk(root).filter((f) => f.endsWith(".html") && !f.startsWith("docs/"));
+  for (const page of pages) {
+    const source = readFileSync(join(root, page), "utf8");
+    const loads = /<script\s+src="(?:\.\.?\/)+site-analytics\.js"\s+defer><\/script>/.test(source);
+    assert.equal(loads, SITE_ANALYTICS_PAGES.includes(page), `${page}: site-analytics.js`);
+    assert.equal(
+      (source.match(/site-analytics\.js/g) ?? []).length,
+      loads ? 1 : 0,
+      `${page}: one reference at most`,
+    );
+  }
+});
+
+function clicks(timeZone, hrefs) {
+  const listeners = {};
+  const document = {
+    createElement: () => ({}),
+    head: { appendChild: () => {} },
+    addEventListener: (type, fn) => {
+      listeners[type] = fn;
+    },
+  };
+  const sandbox = {
+    document,
+    navigator: {},
+    URL,
+    location: { href: "https://skald.mannamila.com/updates/", hostname: "skald.mannamila.com", pathname: "/updates/" },
+    Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone }) }) },
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(readFileSync(join(root, "site-analytics.js"), "utf8"), sandbox);
+  for (const href of hrefs) {
+    const anchor = { href, closest: () => anchor };
+    listeners.click?.({ target: anchor });
+  }
+  return JSON.parse(JSON.stringify(Array.from(sandbox.dataLayer, (e) => Array.from(e)))).filter(
+    (e) => e[0] === "event",
+  );
+}
+
+const CLICKED = [
+  "https://skald.mannamila.com/books/odyssey-greek-murray-dindorf-scholia-vol-2.pdf",
+  "https://apps.apple.com/app/id6790579937?ct=x",
+  "https://play.google.com/store/apps/details?id=com.mannamila.skald",
+  "https://skald.mannamila.com/translations/",
+  "https://example.com/other.pdf",
+];
+
+test("site-analytics.js reports book downloads and store clicks outside Europe", () => {
+  assert.deepEqual(clicks("America/New_York", CLICKED), [
+    [
+      "event",
+      "book_download",
+      { file_name: "odyssey-greek-murray-dindorf-scholia-vol-2.pdf", volume: "2", store_surface: "/updates/" },
+    ],
+    ["event", "click_store", { store: "apple", store_surface: "/updates/" }],
+    ["event", "click_store", { store: "play", store_surface: "/updates/" }],
+  ]);
+});
+
+test("site-analytics.js reports nothing and listens to nothing in Europe", () => {
+  assert.deepEqual(clicks("Europe/Paris", CLICKED), []);
 });
