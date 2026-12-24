@@ -596,10 +596,9 @@ test("the CTA is passage-specific and the free edition is live", () => {
   assert.match(html, /Continue from this passage/);
   assert.match(html, /Compare this passage across eleven translations/);
   assert.match(html, /Read Book \$\{ROMAN\[w\.book\]\} free in Skald/);
-  assert.match(html, /Free download · Books I, II and IX included/);
-  // The paid string stays in the ternary as the flag's other branch; it must no
-  // longer be the one a reader sees.
-  assert.match(html, /availability:w\.work_id\?'Free download · first Library entry included':FREE_EDITION_LIVE\?'Free download/);
+  // The whole app is free: no branch of the availability line names a purchase or a free slice.
+  assert.match(html, /availability:w\.work_id\?'Free download · the whole work included':'Free download · all 24 books included'/);
+  assert.doesNotMatch(html, /One-time purchase|Books I, II and IX included|first Library entry included/);
   assert.doesNotMatch(html, /across ten translations/);
 });
 

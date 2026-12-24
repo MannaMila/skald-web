@@ -17,6 +17,6 @@
 ## Questions and answers
 
 - Does Skald work offline? The entire bundled library, translations, ancient and modern notes, dictionaries, maps and artworks work offline. External museum catalog pages, journal full-text links and sharing services need a connection.
-- Is this a subscription? No. Books I, II and IX of the Odyssey and the first section of every library work are free. A one-time purchase opens the rest; the store shows your local price. A student or teacher price is available on your own attestation. People who bought Skald before it became free keep their full access across the entire Greek library.
+- Is Skald free? Yes. Every book, play, history and dialogue is open in full. There is nothing to buy, no subscription and no app account.
 - Where is Skald available? Skald is available on Android, iPhone, and iPad in the United States, Canada, Australia, New Zealand, and the 27 member states of the European Union.
 - Who publishes Skald? MannaMila LLC publishes Skald independently. It is not affiliated with a film studio, publisher, museum, or modern translator.
