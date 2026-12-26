@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mannamila.skald",
+      "sha256_cert_fingerprints": [
+        "19:6D:55:71:28:6C:C4:32:D7:4E:CA:BF:89:B1:68:2F:1C:C7:8B:FA:DF:2B:37:CC:AD:33:1F:C3:69:75:B4:F7"
+      ]
+    }
+  }
+]

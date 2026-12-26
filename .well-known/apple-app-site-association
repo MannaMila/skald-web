@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["T79QU9D84A.com.mannamila.skald.reader"],
+        "components": [{ "/": "/read/*" }]
+      }
+    ]
+  }
+}
