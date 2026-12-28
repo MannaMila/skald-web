@@ -114,7 +114,7 @@
     <p class="eyebrow">MannaMila LLC</p>
 <h1>Skald: the Greeks — Privacy Policy</h1>
 <p class="meta"><strong>Effective date:</strong> The date Skald: Odyssey 0.7.0 is first made available<br>
-<strong>Last updated:</strong> 2026-11-05<br>
+<strong>Last updated:</strong> 2026-12-27<br>
 <strong>Canonical URL:</strong> https://skald.mannamila.com/privacy/</p>
 <p>This policy applies to <strong>Skald: Odyssey 0.7.0 and later versions, including Skald: the Greeks from 0.8.0</strong>. Your version is shown at the bottom of About &amp; Privacy.
 See “Earlier versions” for the practices of prior releases.</p>
@@ -126,29 +126,40 @@ Contact <strong>privacy@mannamila.com</strong> about privacy or data requests, o
 <h2>At a glance</h2>
 <ul>
 <li>Reading text, your saved place, selected book and translation, and reading
-  preferences are kept in app storage. MannaMila has no Skald account or
-  reading-history server. Platform backup and device transfer are described below.</li>
+  preferences are kept in app storage. There is no Skald account. Platform backup
+  and device transfer are described below.</li>
+<li>In version 0.8.5, the library is free. You need an internet connection to open it the first time, and you may need one again later.</li>
+<li>From 0.8.5, versions with usage statistics send them to Amplitude when sharing
+  is on. Amplitude stores and counts them for MannaMila under a random ID. They
+  say which works, books and translations are opened, roughly how far they are read,
+  which features and settings are used and which websites are opened from the app.
+  Sharing starts on unless a device signal indicates the European Union or the
+  United Kingdom. There it stays off until you turn it on. You can change your
+  choice in About &amp; Privacy under “Share usage statistics”. See “Usage statistics”
+  below for how to request deletion.</li>
 <li>Skald uses Meta's SDK on Android to measure MannaMila's advertising. On iPhone
   and iPad, direct Meta measurement starts only if you allow Apple's tracking
-  permission after actively finishing a free Odyssey book or the free first entry of another work in the app's Library. Where the device's region
+  permission after actively finishing Book I, II or IX of the Odyssey or an
+  eligible first entry in another work in the Library. Where the device's region
   setting or time zone, or on Android its mobile network or SIM, puts it in the
   European Union, Skald itself sends nothing to Meta on either platform and never
   asks. Skald displays no ads in the reader.</li>
-<li>Outside the European Union, the app can check MannaMila's content service for
-  reviewed library updates no more than once an hour. That request carries no
-  reading data. In the European Union it makes no such request and reads the
-  library already on the device.</li>
+<li>Outside the European Union, Skald can check MannaMila's content service for
+  reviewed library updates no more than once an hour. This request carries no
+  reading data. Skald skips update checks in the European Union.</li>
 <li>Reading reminders are scheduled locally. You control them through your
   device's notification settings.</li>
-<li>Apple or Google handles purchases. Skald receives ownership information,
-  not your payment-card or bank details.</li>
+<li>In earlier versions that offered a paid unlock, Apple or Google handles
+  purchases. Skald receives ownership information, not your payment-card or bank
+  details.</li>
 </ul>
+<p>Version 0.8.5 does not sell a library unlock. The descriptions of checkout, purchases, restores and purchase measurement apply to versions that offered an unlock. We may still receive or keep records of earlier sales as described below.</p>
 <h2>Reading data and reminders</h2>
 <p>Your reading progress, preferences and note-interaction history are stored in
 the app's private storage. They let Skald return to your place and adapt which
-notes it shows. MannaMila has no server that receives or synchronizes this history.
-Skald does not run Amplitude or Sentry and has no app-configured crash-diagnostics
-destination.</p>
+notes it shows. MannaMila does not receive or synchronize these files. When enabled,
+the separate usage statistics described below report which books and notes are
+opened and roughly how far books are read. Skald sends no crash diagnostics.</p>
 <p>Skald can remind you to continue reading after three days away, after a week,
 then at intervals of two weeks. These notifications are scheduled by the app
 on your device, without a push service, after true foreground reading sessions.
@@ -156,22 +167,86 @@ Their quoted reading excerpts stay in app storage. Tapping a reminder resumes
 the saved passage. You can turn reminders off in your device's notification settings.</p>
 <p>On Android, Google backup or device transfer may preserve the file that records
 local full access, depending on your device and backup settings. Reading progress,
-preferences, legacy Analytics IDs, content, and advertising-measurement bookkeeping
-are excluded. Clearing app data or uninstalling removes the active local copy;
+preferences, legacy Analytics IDs, usage-statistics files, content, and
+advertising-measurement bookkeeping are excluded. Clearing app data or uninstalling removes the active local copy;
 a platform restore may restore the entitlement.</p>
 <p>On iPhone and iPad, Apple backup and device transfer may preserve app-container
-data according to your Apple settings. Uninstalling removes the active local
-copy; a later Apple restore may restore that data. Purchase ownership can also
-be recovered from the same store and store account.</p>
+data according to your Apple settings, including your usage ID and your answer to
+“Share usage statistics”. Uninstalling removes the active local
+copy. A later Apple restore may restore that data. In versions that offered an
+unlock, you can also recover purchase ownership from the same store and store account.</p>
+<h2>Usage statistics</h2>
+<p>From 0.8.5, some builds include usage statistics. Other builds do not send them
+or show the switch. You can read without sharing statistics.</p>
+<p>When sharing is on, these builds send statistics about how the app is used to <strong>Amplitude, Inc.</strong>,
+a company in the United States. Amplitude stores and counts them for MannaMila, so that
+MannaMila can see what readers use and what to improve. They are not used for
+advertising and are not sent to Meta.</p>
+<p><strong>What is sent.</strong> Each record names one action and when it happened. The actions are:</p>
+<ul>
+<li>opening the app, moving between its screens, and being shown What's New or a message
+  from us;</li>
+<li>finding something to read: opening the library or one of its shelves, a theme, a work,
+  its list of books or a book, being offered your last place, and continuing from it;</li>
+<li>reading: passing a quarter, half, three-quarters and nine-tenths of a book, finishing
+  it and how long that took, jumping to a scene, and choosing what comes next;</li>
+<li>choosing a translation, filtering or sorting the list of translations, comparing them,
+  and changing the length, the view or the gentle telling;</li>
+<li>opening a note, an ancient note, a link inside a note, a picture, a key idea, the
+  glossary, a famous line, a map or another panel, or one item in it, and tapping a
+  Greek or Latin word;</li>
+<li>opening the menu on a passage, tapping a passage to match it with its lines in the
+  original, or copying or sharing a passage or a picture;</li>
+<li>opening a picture's entry in the museum gallery, or going from there to its scene in
+  the text;</li>
+<li>changing a display setting, such as text size or dark mode, and opening help, the key
+  to the margin marks or the list of a book's notes;</li>
+<li>following a link out of the app, which records the website's name and not the page,
+  or starting an email from the app, which records only that it was an email and not
+  the address;</li>
+<li>allowing or refusing reminders, and tapping one;</li>
+<li>resetting reading progress, turning usage statistics on (turning them off is not
+  recorded), and receiving a library update.</li>
+</ul>
+<p>A record can name the work, book, length, translation and its language, shelf, theme,
+note, picture, idea, famous line or panel item concerned, the setting changed and the
+choice made, and the screen you came from. Going to a picture's scene names its book and
+line. It also carries:</p>
+<ul>
+<li>your usage ID, a random ID made by Skald for this installation and shown in About &amp;
+  Privacy;</li>
+<li>random IDs for the reading session and the record, the time the session of use
+  began, and a running count of records;</li>
+<li>the app version, whether the device runs Android or iOS and which version, and the
+  device's maker and model.</li>
+</ul>
+<p><strong>What is not sent.</strong> Your name, email address or any account; the text you read,
+select, copy or share, or who you share it with; which Greek or Latin word you tapped;
+the advertising ID; purchases or prices; your location or your device's country. Skald
+leaves the IP address out of these records and does not ask Amplitude to work out a
+location from it. Amplitude's servers still see the address of the connection, as any
+internet service does.</p>
+<p><strong>When it is on.</strong> Usage statistics start on, except where a sign places your device in
+the European Union or the United Kingdom: its region setting or time zone, or on Android
+its current mobile network's country or its SIM's country. There they stay off until you
+turn them on, and until then Skald collects and sends none and makes no usage ID. Skald
+reads these signs on the device each time it opens and does not store or send them.
+Until you use the switch, the setting follows the signs, so it can change when they do,
+for example when you travel.</p>
+<p><strong>How to turn it off or on.</strong> Open About &amp; Privacy and use “Share usage statistics”.
+Skald remembers your choice, and from then on the signs above no longer change it. Turning it off
+stops new requests at once and deletes everything not yet sent; a request already under
+way can still finish. Everything in the app works the same either way.</p>
+<p><strong>Keeping and deleting.</strong> MannaMila keeps usage statistics for as long as it needs them to understand and improve the app and has not set an automatic deletion period in <a href="https://amplitude.com/docs/data/time-to-live">Amplitude</a>. To have yours deleted, use “Request deletion of usage statistics” in About &amp; Privacy. It opens an email to privacy@mannamila.com with your usage ID in it. Send the email to make your request. You can also copy the ID with “Copy usage ID” and send it yourself. Both options appear once Skald has made your usage ID. Without that ID we cannot tell which records are yours. Turning the switch off does not delete what was already sent. The ID stays on the device after you turn the switch off, so you can still quote it. Uninstalling Skald or clearing its data removes the ID from the device, so send your request first. See <a href="https://amplitude.com/privacy">Amplitude's privacy notice</a>.</p>
 <h2>Advertising measurement</h2>
-<p>MannaMila advertises Skald and asks Meta's SDK to measure those ads. The SDK
-sends an install event for attribution. On Android, Skald turns the SDK's
+<p>MannaMila advertises Skald and asks Meta's SDK to measure those ads. When
+measurement is on, the SDK can send an install event for attribution. On Android, Skald turns the SDK's
 automatic event logging off, so it sends no app-open, app-close or
 session-length events; the iPhone and iPad section below says what that platform
-sends. After each successful load of a free Odyssey book or the first entry
-in another work shown in the app's Library, Skald can ask the SDK to log a
-<code>ViewedContent</code> event that can repeat and does not identify the book or Library
-entry. Skald also asks the SDK to log checkout for an
+sends. When measurement is on, each successful load of Book I, II or IX of the
+Odyssey or an eligible first entry in another work in the Library can trigger a
+<code>ViewedContent</code> event. This event can repeat and does not identify the book or entry.</p>
+<p>In versions that offered an unlock, Skald also asks the SDK to log checkout for an
 unlock and a confirmed purchase after a matching locally initiated checkout has
 produced durable full access.</p>
 <p>Checkout and purchase events include the fixed product identifier
@@ -203,40 +278,41 @@ Ad ID, Custom Audience and Topics. Skald does not use the Topics or Protected
 Audience APIs. These packaged permissions remain present even in a build in
 which Meta initialization is disabled.</p>
 <h3>iPhone and iPad</h3>
-<p>Skald asks for Apple's tracking permission only after you actively finish a free
-book of the Odyssey or the free first entry of another work in the app's Library: you started before its final paragraph, scrolled in the
-reader, and first
-reached the true end in that current session. It does not ask on first launch,
-from historical or restored progress already at the end, when you only open or
-reposition the source or a translation, after a paid Odyssey book or a paid Library entry, or without reader interaction.</p>
-<p>If you allow tracking, Skald may share future app opens, successful openings of
-a free Odyssey book or the first entry in another work shown in the app's Library,
-checkout, and confirmed-purchase events with Meta to measure MannaMila's
-ads. It does not share events from before you allow tracking. Meta's SDK uses an
-installation identifier for this measurement; advertiser-ID collection is off,
-and Skald does not send IDFA. Checkout and purchase events include the selected
+<p>Skald can ask for Apple's tracking permission only after you actively finish
+Book I, II or IX of the Odyssey or an eligible first entry in another work in the
+Library. You must have started before the last paragraph, scrolled in the reader
+and reached the true end for the first time in that session. Skald does not ask
+on first launch, from saved or restored progress already at the end, when you
+only open or reposition the source or a translation, or without reader interaction.</p>
+<p>If you allow tracking, Skald may share future app opens and successful openings
+of those books and entries with Meta to measure MannaMila's ads. It does not share
+events from before you allow tracking. Meta's SDK uses an installation identifier.
+Advertiser-ID collection is off and Skald does not send IDFA.</p>
+<p>In versions that offered an unlock, Skald may also share checkout and confirmed
+purchase events after you allow tracking. These events include the selected
 standard or educational product identifier, the price displayed by the App Store,
 and its ISO currency. They do not include a receipt, transaction ID, purchase token,
 payment method, reading text, translation, saved place, or book identifier.</p>
 <p>If you decline or cannot authorize tracking, Skald does not send direct measurement
-events to Meta. Reading, purchasing, and restoring purchases work the same. You can
+events to Meta. You can still read and, in versions with an unlock, buy it or
+restore a purchase. You can
 change this permission later in iOS Settings. If you later turn off tracking permission,
 Skald stops sending new direct measurement events. A request already started while
 permission was present may already be in transit.</p>
 <p>Outside the European Union, when tracking is not allowed (before Skald asks, or if
 you decline) or direct measurement is otherwise off, Skald uses Apple's SKAdNetwork.
-This system lets an ad network learn whether its ad led to an install or purchase
-without identifying you. Skald sets its SKAdNetwork conversion value to <code>0</code> when the
-app launches. After a verified standard or educational unlock that follows a
-checkout you started in Skald, it asks Apple to update the conversion value to <code>1</code>
-for one purchase. The value does not identify which unlock you bought or include a
+This system lets an ad network learn whether its ad led to an install without
+identifying you. Skald sets the conversion value to <code>0</code> at launch. In versions
+that offered an unlock, it also asks Apple to update the value to <code>1</code> for one
+verified standard or educational purchase after a checkout you started in Skald.
+The value does not identify which unlock you bought or include a
 price, currency, receipt, transaction ID, reading activity, or device identifier.
 For an install Apple attributes to an ad, Apple decides whether to send the ad
 network an anonymous ad-attribution postback and how much conversion detail it
 includes. Skald does not receive that postback. This Apple path sends no direct
-purchase event to Meta; the postback, if Apple sends one, may let Meta measure a
-purchase from its ad. Restores, redelivery, and refunds neither create a new
-purchase value nor withdraw one already recorded.</p>
+purchase event to Meta. In versions with a paid unlock, a postback may let Meta
+measure a purchase from its ad. Restores, redelivery and refunds neither create a
+new purchase value nor withdraw one already recorded.</p>
 <p>Where your device's region setting or time zone is in the European Union, Skald
 never asks for the tracking permission, shares no events with Meta, and submits
 no SKAdNetwork conversion value. Apple may still send its own anonymous
@@ -252,8 +328,9 @@ sent. On such a device measurement is off, there is nothing to allow, and About 
 Privacy says so. Where your connection appears to be in the United States, Canada,
 Australia or New Zealand, and neither your device's current mobile network nor its
 SIM points to a country outside them, measurement starts before you choose, so the
-install event, and any free-book, checkout or purchase events logged in the
-meantime, may already have reached Meta by the time you turn it off. Otherwise,
+install event and any eligible book openings may already have reached Meta when
+you turn it off. In versions with a paid unlock this can also include checkout
+and purchase events. Otherwise,
 outside the European Union, it stays off until you allow it. If your device isn't
 on a mobile network and has no SIM, the connection alone decides whether it
 starts. Turning it off stops new measurement at once, and anything not yet sent is
@@ -261,7 +338,7 @@ deleted at the next launch without being sent; a request already under way or
 already scheduled can still finish. Android's system advertising controls can
 reset or delete the advertising ID where available. On iPhone and iPad, Apple's
 tracking permission controls future direct Meta measurement. Denial does not limit
-the reader or its purchase features.</p>
+the reader or, in versions with a paid unlock, its purchase features.</p>
 <p>Meta controls retention and deletion of direct measurement data it receives under
 its own privacy policy. MannaMila cannot directly locate or delete records tied only
 to Meta's SDK installation identifier, and Skald's old Analytics ID cannot identify
@@ -270,8 +347,9 @@ future collection. See <a href="https://www.facebook.com/privacy/policy/">Meta's
 for Meta's data controls, or email privacy@mannamila.com for help routing a privacy
 or deletion request. We cannot promise that Meta can identify a record from the
 information available to Skald.</p>
-<h2>Purchases</h2>
-<p>Books I, II and IX of the Odyssey and the first entry of each other work shown
+<h2>Purchases in earlier versions</h2>
+<p>In versions that offered an unlock, Books I, II and IX of the Odyssey and
+the first entry of each other work shown
 in the app's Library are free. A Library entry may be a book, hymn, or play. The
 standard and educational one-time unlocks both grant access to the remaining
 Odyssey books and Library entries. The educational option is chosen by
@@ -284,18 +362,21 @@ use the selected product identifier and actual store price and currency; they do
 not contain a receipt, transaction ID or purchase token.</p>
 <p>Restore purchase uses the same store and store account. Apple and Google process
 their store services under their own privacy notices.</p>
+<h2>Opening the library</h2>
+<p>In version 0.8.5, you need an internet connection the first time you open the library, in any country. After a successful check, Skald stores access information on your device. You may need to reconnect later, including after reinstalling the app or changing devices. If your copy cannot be verified, the library cannot open.</p>
+<p>To protect the library and prevent misuse, MannaMila receives the app name and version, platform, library edition identifier and temporary verification information. This check sends no reading history, book choice, advertising ID or usage statistics ID. It applies even if usage statistics and advertising measurement are off.</p>
+<ul>
+<li><strong>Android.</strong> <a href="https://developer.android.com/google/play/integrity/terms">Google Play Integrity</a> uses information about the request, installed app and device, and the Google Play license of the signed-in account. Google describes a fixed retention period without specifying its length.</li>
+<li><strong>iPhone and iPad.</strong> <a href="https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server">Apple App Attest</a> provides information about the app and device, including a temporary identifier. <a href="https://www.apple.com/legal/privacy/en-ww/">Apple</a> keeps personal information as needed for the purposes for which it was collected, including security, and to meet legal obligations.</li>
+</ul>
+<p>We use the verification information during the request and keep no register of readers or devices for this purpose. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> receives your IP address. We use your address or network to limit repeated attempts. We have turned off request logs and traces for this service. Cloudflare may keep network and security information as needed to provide and protect its services and meet legal obligations.</p>
 <h2>Content updates</h2>
 <p>At most once an hour when you open Skald outside the European Union, it can
 contact <strong>https://delivery.mannamila.com</strong>, a MannaMila service hosted on
 Cloudflare, for reviewed library updates. There is no separate in-app switch.
-Requests and downloads use HTTPS. A failed request leaves the existing library
-available.</p>
-<p>Skald treats a device as in the European Union when its region setting or time
-zone says so, or on Android when its current mobile network's country or its
-SIM's country does; it decides that on the device each time it opens, without
-storing or sending any of them. Such a device does not contact the content
-service at all and reads the library that shipped with the app or was installed
-earlier.</p>
+Requests and downloads use HTTPS. If an update check fails, the existing
+library stays on the device.</p>
+<p>Skald treats a device as in the European Union when its region setting or time zone says so, or on Android when its current mobile network's country or its SIM's country does; it decides that on the device each time it opens, without storing or sending any of them. Skald skips library update checks on these devices. The check described in “Opening the library” is separate and still applies.</p>
 <p>The request carries no reading history, saved place, story passage, selected
 book or translation, legacy Analytics ID, advertising ID or purchase record.
 Routine network information such as the request IP address is processed to serve
@@ -304,9 +385,12 @@ active library.</p>
 <h2>Earlier versions</h2>
 <p>Versions before 0.5.0 could send pseudonymous usage analytics to Amplitude and
 crash diagnostics to Sentry. Version 0.5.0 retired those services and stopped
-creating the app's Analytics ID. An upgraded installation may still retain its
-old ID. About &amp; Privacy displays it and can prepare a deletion-request email;
-Skald does not transmit it automatically or create a replacement.</p>
+creating the app's Analytics ID. Versions 0.5.0–0.8.4 sent no usage statistics.
+From 0.8.5, builds with usage statistics send them under a new random ID
+when sharing is on.
+An upgraded installation may still retain its old ID. About &amp; Privacy displays it
+apart from the usage ID and can prepare a deletion-request email for it; Skald does
+not use or send it.</p>
 <p>Historical records remain subject to the providers' terms unless deleted sooner.
 Email the legacy Analytics ID to privacy@mannamila.com to request deletion. If no
 ID remains, you may still contact us, but we may be unable to locate pseudonymous records.</p>
@@ -323,11 +407,14 @@ They may process routine web-request information and website analytics; the
 their respective forms. Opening a museum or other external link uses that
 site's services and privacy terms.</p>
 <h2>Your choices and security</h2>
-<p>Reset reading progress starts your reading again without removing books you have
-unlocked. Clearing app storage or uninstalling removes local app data, subject to
+<p>“Reset reading progress” starts your reading again without removing books or
+earlier purchases. Clearing app storage or uninstalling removes local app data, subject to
 platform backup and device-transfer settings described above. You can turn local
 reading reminders off in your device's notification settings. On iPhone and iPad,
-you can manage Skald's tracking permission in iOS Settings.</p>
+you can manage Skald's tracking permission in iOS Settings. Where available,
+“Share usage statistics” in About &amp; Privacy turns usage statistics on or off.
+“Request deletion of usage statistics” prepares an email. Send it to ask us to
+delete the statistics already sent.</p>
 <p>Network requests described here use encrypted HTTPS. The app does not ask for
 your contacts, location, camera, microphone, photos or general file storage.
 Android permits no cleartext network traffic. No security measure is absolute;
@@ -338,14 +425,12 @@ Families program.</p>
 <p>Skald: the Greeks is offered on Google Play and the App Store in the United States,
 Canada, Australia, New Zealand and the 27 member states of the European Union.</p>
 <h2>If you are in the European Union</h2>
-<p>On a device that Skald treats as in the European Union, Skald itself sends nothing to
-Meta and contacts no MannaMila server. Skald treats a device as in the European Union
-when one of these signs says so: its region setting or its time zone, or on Android
-its current mobile network's country or its SIM's country.</p>
+<p>When Skald treats your device as being in the European Union, it skips library update checks and sends nothing to Meta. In 0.8.5 it still contacts MannaMila, and Apple or Google, when the library needs verification, as described in “Opening the library”. It sends no usage statistics unless you turn them on. Skald treats a device as in the European Union when one of these signs says so: its region setting or its time zone, or on Android its current mobile network's country or its SIM's country.</p>
 <p>MannaMila LLC, a company in the United States, is responsible for the personal data it
 receives or decides the use of. European Union law calls that the “controller”.
 MannaMila has no office in the European Union and has not appointed a representative
 there. Write to privacy@mannamila.com with any privacy question or request.</p>
+<p><strong>International transfers.</strong> MannaMila is based in the United States. Cloudflare, Apple and Google may process connection and verification information in the United States and other countries. When usage statistics are on, Amplitude processes them in the United States. For the safeguards each provider describes, such as the EU-US Data Privacy Framework or standard contractual clauses where they apply, see <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">Cloudflare</a>, <a href="https://www.apple.com/legal/privacy/en-ww/">Apple</a>, <a href="https://policies.google.com/privacy/frameworks?hl=en">Google</a> and <a href="https://amplitude.com/dpa">Amplitude</a>, or write to privacy@mannamila.com.</p>
 <h3>What MannaMila can still receive</h3>
 <ul>
 <li><strong>Messages you send us:</strong> your email address and what you write. We use them to
@@ -354,14 +439,19 @@ there. Write to privacy@mannamila.com with any privacy question or request.</p>
   listed below, the law requires us to act. We keep a message until your question or
   request is settled and for as long afterwards as we need a record of it, then delete
   it. Google hosts our mailbox.</li>
-<li><strong>Sales records, if you buy the unlock.</strong> Apple or Google sells you the unlock and
-  reports its sales to MannaMila, as in every country. Apple reports totals. Google
+<li><strong>Sales records for earlier purchases.</strong> Apple or Google reports sales of
+  paid unlocks to MannaMila, as in every country. Apple reports totals. Google
   Play reports each order: its number, time, product, price and tax, device model and
   country, sometimes the state, city and postal code. Its reports do not have your
   name, email address or payment details, but we can find an order by its number or by
   your email address. We keep our copies for as long as United States tax rules have
   us keep accounting records. The legal basis is our legitimate interest in keeping
   proper accounts.</li>
+<li><strong>Opening the library in 0.8.5.</strong> We use the information described under “Opening the library” based on our legitimate interest in protecting the library against automated copying and unauthorized redistribution and protecting the capacity of our service. You can object as described below. The library cannot open if verification fails.</li>
+<li><strong>Usage statistics, only if you turn them on</strong> in About &amp; Privacy, as “Usage
+  statistics” describes. The legal basis is your consent, and you can withdraw it with
+  the same switch. Amplitude stores and counts them for MannaMila, in the United
+  States.</li>
 <li><strong>Store reviews.</strong> A review you post on the App Store or Google Play is public, and
   we can reply to it. Google Play also shows us the device model, Android version and
   language it came from.</li>
@@ -374,11 +464,12 @@ it, or to restrict it (we keep it but stop using it). Where we use it with your
 consent, you can ask for it in a form you can take elsewhere.</p>
 <p>Where the legal basis is our legitimate interest, you can object at any time.</p>
 <p>Write to privacy@mannamila.com from the address you used before and say what you are
-asking for. For a Google Play purchase, add the order number from your receipt. We
-answer within one month.</p>
+asking for. For a Google Play purchase, add the order number from your receipt. For
+usage statistics, send the usage ID shown in About &amp; Privacy, or use “Request deletion
+of usage statistics” there. We answer within one month.</p>
 <p>You can also complain to the data-protection authority where you live or work, or
 where you think the law was broken. The European Data Protection Board lists the
-authorities at <a href="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en">https://www.edpb.europa.eu/about-edpb/about-edpb/members_en</a>.</p>
+authorities at https://www.edpb.europa.eu/about-edpb/about-edpb/members_en.</p>
 <h3>If your device shows none of these signs</h3>
 <p>This part is only for a device that is in the European Union although none of the
 signs above says so. A time zone set to a place in the European Union rules it out.
@@ -389,6 +480,10 @@ Skald treats such a device as outside the European Union:</p>
   opens whether measurement may start where your connection appears to be. The legal
   basis is our legitimate interest in an up-to-date library and in knowing where to
   ask first.</li>
+<li><strong>Usage statistics, where available.</strong> Skald follows your saved choice. If
+  you have not chosen, statistics start on only when no device signal indicates
+  the European Union or the United Kingdom. You can turn them off in About &amp;
+  Privacy and send us a deletion request from there.</li>
 <li><strong>Measurement you allow.</strong> On Android, where Skald asks, measurement starts only if
   you choose Allow. On iPhone and iPad, direct Meta measurement starts only if you
   allow Apple's tracking permission. The legal basis is your consent, and you can
@@ -396,9 +491,10 @@ Skald treats such a device as outside the European Union:</p>
 <li><strong>Measurement Skald does not ask about.</strong> On Android, where your connection appears
   to be in the United States, Canada, Australia or New Zealand, measurement can start
   before you choose, as “Controls, retention and deletion” describes; you can turn it
-  off in About &amp; Privacy. On iPhone and iPad, without the permission, Skald gives
-  Apple's SKAdNetwork a conversion value of 0 or 1 that carries no identifier, as
-  “iPhone and iPad” describes.</li>
+  off in About &amp; Privacy. On iPhone and iPad, without tracking permission, Skald
+  gives Apple's SKAdNetwork a conversion value of 0 at launch. Only versions that
+  offered a paid unlock can also send 1 for a purchase. Neither value contains
+  an identifier. See “iPhone and iPad” above.</li>
 </ul>
 <p>Turning measurement off does not undo what was already sent. To leave this case, set
 your device's time zone or region to where you are, then close Skald completely and
